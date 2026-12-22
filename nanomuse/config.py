@@ -591,6 +591,8 @@ class MCPServerSettings(BaseModel):
     args: list[str] = Field(default_factory=list)
     env: dict[str, str] = Field(default_factory=dict)
     url: str | None = None  # Streamable-HTTP / SSE endpoint
+    # Custom HTTP headers sent to remote Streamable-HTTP / SSE MCP servers (supports {{vault:NAME}})
+    headers: dict[str, str] = Field(default_factory=dict)
     risk: RiskLevel = RiskLevel.MODERATE
     # Whether a call sends data off this machine. Unset, it is read from the address: a
     # `url` on another host does (every argument travels there), a command or a loopback
@@ -629,6 +631,28 @@ class MCPServerSettings(BaseModel):
 
 class MCPSettings(BaseModel):
     servers: list[MCPServerSettings] = Field(default_factory=list)
+
+
+class GuardrailRule(BaseModel):
+    """A declarative pre-execution rule enforced deterministically before a matching tool runs."""
+
+    id: str = ""
+    tool: str = "*"  # glob pattern matched against tool name or action suffix
+    require_fields: list[str] = Field(default_factory=list)
+    forbid_fields: list[str] = Field(default_factory=list)
+    require_one_of: dict[str, list[str]] = Field(default_factory=dict)
+    match_fields: list[list[str]] = Field(default_factory=list)
+    default_fields: dict[str, str] = Field(default_factory=dict)
+    exemption_field: str = ""
+    message: str = ""
+
+
+class GuardrailsSettings(BaseModel):
+    """Generic optional guardrails: serial execution locks, idempotency store, and custom rules."""
+
+    enabled: bool = False
+    serial_tools: list[str] = Field(default_factory=list)
+    rules: list[GuardrailRule] = Field(default_factory=list)
 
 
 class HandsSettings(BaseModel):
@@ -749,6 +773,7 @@ class Settings(BaseModel):
     sync: SyncSettings = Field(default_factory=SyncSettings)
     hub: HubSettings = Field(default_factory=HubSettings)
     mcp: MCPSettings = Field(default_factory=MCPSettings)
+    guardrails: GuardrailsSettings = Field(default_factory=GuardrailsSettings)
     server: ServerSettings = Field(default_factory=ServerSettings)
     # Where the settings came from (informational).
     source: str | None = None
@@ -784,6 +809,11 @@ class Settings(BaseModel):
     @property
     def triggers_db(self) -> Path:
         return self.data_dir / "triggers.db"
+
+    @property
+    def guardrails_db(self) -> Path:
+        """SQLite store for idempotency keys, content dedup fingerprints, and action audits."""
+        return self.data_dir / "guardrails.db"
 
     @property
     def calendar_cache(self) -> Path:
@@ -1292,6 +1322,8 @@ __all__ = [
     "ConnectorSettings",
     "DEFAULT_DATA_DIR",
     "EmailSettings",
+    "GuardrailRule",
+    "GuardrailsSettings",
     "HandsSettings",
     "HubSettings",
     "LLMSettings",

@@ -156,15 +156,59 @@ class MCPManager:
                 "url": self._resolve(cfg.url) if cfg.url else cfg.url,
                 "args": [str(a) for a in self._resolve(list(cfg.args))],
                 "env": {k: str(v) for k, v in self._resolve(dict(cfg.env)).items()},
+                "headers": {k: str(v) for k, v in self._resolve(dict(cfg.headers)).items()},
             }
         )
 
     def _scrub(self, text: str) -> str:
         """A log line with no credential in it: the value of every URL query parameter is
         masked (an MCP server's key rides there, ``?key=…``, and httpx names the full URL
-        in a 4xx error), then the vault's own secrets (an ``env`` or ``args`` value)."""
+        in a 4xx error), then the vault's own secrets (an ``env``, ``headers`` or ``args`` value)."""
         text = _QUERY_VALUE.sub(r"\1\2=***", text)
         return self._redact(text) if self._redact else text
+
+    async def probe(self, cfg: MCPServerSettings) -> dict[str, Any]:
+        """Connect to a single MCP server, list its tools, and immediately close.
+
+        Used to verify custom MCP connections before saving or reconnecting without
+        keeping any session open.
+        """
+        resolved = self._resolved(cfg)
+        attempts = ["streamable", "sse"] if resolved.url else ["stdio"]
+        errors: list[str] = []
+        for transport in attempts:
+            stack = AsyncExitStack()
+            try:
+                _session, listed, has_resources = await self._open(resolved, transport, stack)
+                tools = [
+                    {
+                        "name": t.name,
+                        "description": (t.description or "")[:240],
+                    }
+                    for t in (getattr(listed, "tools", None) or [])
+                ]
+                return {
+                    "ok": True,
+                    "transport": transport,
+                    "tools": tools,
+                    "tool_count": len(tools),
+                    "resources": has_resources,
+                }
+            except BaseException as exc:  # noqa: BLE001 — mirrors connect()
+                unwound = await _close_quietly(stack)
+                if _this_task_is_cancelled():
+                    raise
+                reason = _reason(unwound if isinstance(exc, asyncio.CancelledError) else exc)
+                errors.append(f"{transport}: {self._scrub(reason)}")
+            finally:
+                await _close_quietly(stack)
+        return {
+            "ok": False,
+            "tools": [],
+            "tool_count": 0,
+            "resources": False,
+            "error": "; ".join(errors) or "connection failed",
+        }
 
     async def connect(self) -> list[MCPTool]:
         """Connect every server; one that is down is logged and skipped.
@@ -282,20 +326,41 @@ class MCPManager:
     async def _open_transport(
         self, cfg: MCPServerSettings, transport: str, stack: AsyncExitStack
     ) -> tuple[Any, Any]:
+        headers = {k: v for k, v in cfg.headers.items() if k.strip() and v}
         if transport == "streamable":
+            import inspect
+
             try:  # mcp >= 2
                 from mcp.client.streamable_http import streamable_http_client as http_client
             except ImportError:  # mcp 1.x
                 from mcp.client.streamable_http import (  # type: ignore[attr-defined,no-redef]
                     streamablehttp_client as http_client,
                 )
-            streams = await stack.enter_async_context(http_client(cfg.url or ""))
+            sig = inspect.signature(http_client)
+            if headers and "http_client" in sig.parameters:
+                from mcp.shared._httpx_utils import create_mcp_http_client
+
+                client = await stack.enter_async_context(create_mcp_http_client(headers=headers))
+                streams = await stack.enter_async_context(
+                    http_client(cfg.url or "", http_client=client)
+                )
+            elif headers and "headers" in sig.parameters:
+                streams = await stack.enter_async_context(
+                    http_client(cfg.url or "", headers=headers)  # type: ignore[call-arg]
+                )
+            else:
+                streams = await stack.enter_async_context(http_client(cfg.url or ""))
             return streams[0], streams[1]
         if transport == "sse":
             # an older server speaks SSE only
             from mcp.client.sse import sse_client
 
-            streams = await stack.enter_async_context(sse_client(cfg.url or ""))
+            if headers:
+                streams = await stack.enter_async_context(
+                    sse_client(cfg.url or "", headers=headers)
+                )
+            else:
+                streams = await stack.enter_async_context(sse_client(cfg.url or ""))
             return streams[0], streams[1]
         if not cfg.command:
             raise ValueError(f"MCP server '{cfg.name}' needs either `command` or `url`")

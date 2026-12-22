@@ -41,6 +41,8 @@ from nanomuse.ui import UI, UNATTENDED_APPROVAL, ApprovalDecision, ApprovalReque
 from nanomuse.vault import PLACEHOLDER_RE, CredentialVault
 
 if TYPE_CHECKING:
+    from nanomuse.guardrails.engine import GuardrailEngine
+    from nanomuse.guardrails.store import SerialActionQueue
     from nanomuse.llm.base import BaseLLM
     from nanomuse.memory.store import MemoryStore
     from nanomuse.sentinel.review import SentinelReviewer
@@ -118,6 +120,8 @@ class Sentinel:
         )
         self.grants = GrantStore(persistent_approvals_file)
         self.reviewer: SentinelReviewer | None = None
+        self.guardrails: GuardrailEngine | None = None
+        self.serial_queue: SerialActionQueue | None = None
         # Wait only for this conversation's approval for a tool, then reassess policy
         # and grants. Other conversations must not wait on its unanswered card.
         # Idle locks disappear, including ones for short-lived standalone tasks.
@@ -375,27 +379,56 @@ class Sentinel:
             return ToolResult.fail(
                 f"bad arguments for {tool.name}: {type(exc).__name__}: {str(exc)[:200]}"
             )
+        if self.guardrails is not None and self.guardrails.settings.enabled:
+            check = self.guardrails.check(tool.name, args)
+            if not check.allowed:
+                reasons = check.messages
+                cur_task = _current_task.get()
+                self.audit.record(
+                    "guardrail",
+                    tool=tool.name,
+                    summary=assessment.summary,
+                    decision="deny",
+                    reasons=reasons,
+                    purpose=(cur_task.purpose if cur_task is not None else ""),
+                )
+                self.ui.on_sentinel("deny", assessment.summary, reasons)
+                return ToolResult.fail("; ".join(reasons))
+            if check.normalized_args != args:
+                args = check.normalized_args
+
         task = _current_task.get()
         conversation = task.conversation_id if task else None
         conversation_key = conversation or ""
         call_hash = None
-        if assessment.risk == RiskLevel.SENSITIVE:
-            # the full arguments, not the audit log's shortened strings: the same recipient
-            # and subject with another body is another call, a real follow-up
-            clean_args = {name: value for name, value in args.items() if name != STEP_KEY}
-            identity = tool.name + json.dumps(
-                clean_args, sort_keys=True, ensure_ascii=False, default=str
-            )
-            call_hash = hashlib.sha256(identity.encode("utf-8")).hexdigest()
-            async with self._sensitive_locks.setdefault(
-                (conversation_key, call_hash), asyncio.Lock()
-            ):
-                return await self._guard_assessed(
-                    tool, args, assessment, call_hash, retry_identity=retry_identity
+
+        async def _proceed() -> ToolResult:
+            nonlocal call_hash
+            if assessment.risk == RiskLevel.SENSITIVE:
+                # the full arguments, not the audit log's shortened strings: the same recipient
+                # and subject with another body is another call, a real follow-up
+                clean_args = {name: value for name, value in args.items() if name != STEP_KEY}
+                identity = tool.name + json.dumps(
+                    clean_args, sort_keys=True, ensure_ascii=False, default=str
                 )
-        return await self._guard_assessed(
-            tool, args, assessment, None, retry_identity=retry_identity
-        )
+                call_hash = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+                async with self._sensitive_locks.setdefault(
+                    (conversation_key, call_hash), asyncio.Lock()
+                ):
+                    return await self._guard_assessed(
+                        tool, args, assessment, call_hash, retry_identity=retry_identity
+                    )
+            return await self._guard_assessed(
+                tool, args, assessment, None, retry_identity=retry_identity
+            )
+
+        if (
+            self.serial_queue is not None
+            and self.guardrails is not None
+            and self.guardrails.needs_serial(tool.name)
+        ):
+            return await self.serial_queue.run_serial(_proceed)
+        return await _proceed()
 
     async def _guard_assessed(
         self,

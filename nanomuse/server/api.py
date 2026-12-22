@@ -415,9 +415,12 @@ class MCPBody(BaseModel):
     args: list[str] = Field(default_factory=list)
     env: dict[str, str] = Field(default_factory=dict)
     url: str | None = None
+    headers: dict[str, str] = Field(default_factory=dict)
     risk: str = "moderate"
-    egress: bool = True
+    egress: bool | None = None
     reads_private_data: bool = False
+    connect_timeout_s: float | None = Field(default=None, ge=1, le=300)
+    call_timeout_s: float | None = Field(default=None, ge=1, le=600)
 
 
 class SecretBody(BaseModel):
@@ -1834,6 +1837,22 @@ def create_app(settings: Settings, service: MuseService | None = None) -> FastAP
             return await conn.add_mcp(body.model_dump())
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(502, str(exc)) from exc
+
+    @app.post("/api/connections/mcp/test", dependencies=dep)
+    async def test_mcp(body: MCPBody) -> dict[str, Any]:
+        try:
+            return await conn.test_mcp(body.model_dump())
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.post("/api/connections/mcp/{name}/reconnect", dependencies=dep)
+    async def reconnect_mcp(name: str) -> dict[str, Any]:
+        try:
+            return await conn.reconnect_mcp(name)
+        except KeyError as exc:
+            raise HTTPException(404, str(exc)) from exc
         except RuntimeError as exc:
             raise HTTPException(502, str(exc)) from exc
 

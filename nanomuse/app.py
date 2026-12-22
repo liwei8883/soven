@@ -35,6 +35,7 @@ from nanomuse.goals.shadow import (
     register_live_host,
     unregister_live_host,
 )
+from nanomuse.guardrails import GuardrailEngine, IdempotencyStore, SerialActionQueue
 from nanomuse.llm import BaseLLM, catalogue, create_llm
 from nanomuse.llm.catalogue import Provider
 from nanomuse.logger import logger, setup_logging
@@ -50,6 +51,7 @@ from nanomuse.sentinel import AuditLog, Sentinel
 from nanomuse.sentinel.review import ReviewClient, SentinelReviewer
 from nanomuse.skills import SkillLibrary
 from nanomuse.tools import (
+    ActionGuardTool,
     AskUser,
     Browser,
     Calendar,
@@ -57,6 +59,7 @@ from nanomuse.tools import (
     Files,
     Forget,
     Goals,
+    ImageEnhance,
     MCPManager,
     ProfileDoc,
     PythonExecute,
@@ -150,6 +153,17 @@ class NanoMuseApp:
             known_secrets=self.review_known_secrets,
         )
         self.sentinel.reviewer = self.reviewer
+        self.guardrails: GuardrailEngine | None = (
+            GuardrailEngine(settings.guardrails) if settings.guardrails.enabled else None
+        )
+        self.serial_queue: SerialActionQueue | None = (
+            SerialActionQueue() if settings.guardrails.enabled else None
+        )
+        self.idempotency_store: IdempotencyStore | None = (
+            IdempotencyStore(settings.guardrails_db) if settings.guardrails.enabled else None
+        )
+        self.sentinel.guardrails = self.guardrails
+        self.sentinel.serial_queue = self.serial_queue
         # Holds: the person takes the browser, the screen or the phone over for a while and
         # the tools wait (docs/browser.md). The server routes the cards; the CLI has none.
         self.holds = Holds(emit=getattr(ui, "on_hold", None))
@@ -444,6 +458,7 @@ class NanoMuseApp:
             Terminate(),
             AskUser(ui=self.ui),
             Files(workspace=ws, extra_roots=list(s.agent.extra_roots)),
+            ImageEnhance(workspace=ws),
             Shell(workspace=ws, sandbox=self.sandbox),
             PythonExecute(workspace=ws, sandbox=self.sandbox),
             WebSearch(provider=WebSearchProvider(s.connectors.search, vault=self.vault)),
@@ -476,6 +491,8 @@ class NanoMuseApp:
             tools.add(*self.computer_tools())
         if s.browser.enabled:
             tools.add(self.browser_tool())
+        if s.guardrails.enabled and self.idempotency_store is not None:
+            tools.add(ActionGuardTool(store=self.idempotency_store))
         return tools
 
     def browser_tool(self) -> Browser:
@@ -624,6 +641,8 @@ class NanoMuseApp:
         self.shadow_goals.close()
         self.reminders.close()
         self.triggers.close()
+        if self.idempotency_store is not None:
+            self.idempotency_store.close()
 
     async def __aenter__(self) -> NanoMuseApp:
         return await self.start()

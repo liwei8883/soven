@@ -1236,6 +1236,10 @@ export interface ConnectionsData {
      * config.toml. Older runtimes leave it out.
      */
     env?: Array<{ name: string; vault: boolean }>;
+    /** Custom HTTP headers for remote servers: names and whether stored in vault, never values. */
+    headers?: Array<{ name: string; vault: boolean }>;
+    /** Discovered live tools for this server. */
+    tool_list?: Array<{ name: string; original_name: string; description: string; risk: string }>;
   }>;
   /**
    * Connections the account's other devices hold (contract C3): a name, an address and how
@@ -1245,6 +1249,15 @@ export interface ConnectionsData {
   shared?: SharedConnector[];
   vault: string[];
   onboarded: boolean;
+}
+
+export interface MCPTestResult {
+  ok: boolean;
+  transport?: string;
+  tools: Array<{ name: string; description: string }>;
+  tool_count: number;
+  resources: boolean;
+  error?: string;
 }
 
 /** One connection another device of the account reports. */

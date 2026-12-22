@@ -16,6 +16,7 @@ import {
   Loader2,
   LogIn,
   Mail,
+  Pencil,
   Plug,
   Plus,
   RefreshCw,
@@ -64,7 +65,7 @@ import {
 } from "../models";
 import { CATALOGUE, catalogueIdFor, coversLine, editionFor, invalidateProviders, presetFor, providerName, regionOf, unavailableLine, type Capability } from "../providers";
 import { modelSees, orderPresets } from "../region";
-import type { Contact, ConnectionsData, CustomEndpoint, ProviderPreset, SharedConnector, TestResult } from "../types";
+import type { Contact, ConnectionsData, CustomEndpoint, MCPTestResult, ProviderPreset, SharedConnector, TestResult } from "../types";
 import { cx, relativeTime } from "../util";
 
 /** the runtime's preset for the account's model, present in `providers` while signed in */
@@ -3400,6 +3401,86 @@ export function parseEnvLines(text: string): Record<string, string> {
   return env;
 }
 
+/**
+ * `Header: value` (or `Header=value`) lines typed in the MCP form. An empty value
+ * (`Authorization:`) is preserved so editing a saved server keeps its vault secret.
+ */
+export function parseHeaderLines(text: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const colon = line.indexOf(":");
+    const eq = line.indexOf("=");
+    const sep = colon > 0 && (eq < 0 || colon < eq) ? colon : eq;
+    if (sep <= 0) continue;
+    const key = line.slice(0, sep).trim();
+    if (key) headers[key] = line.slice(sep + 1).trim();
+  }
+  return headers;
+}
+
+export interface ParsedMcpServerEntry {
+  name: string;
+  command: string;
+  url: string;
+  envText: string;
+  headersText: string;
+  risk: string;
+}
+
+/** Parse a Cursor / Claude Desktop `mcpServers` JSON snippet into editable form entries. */
+export function parseMcpJsonSnippet(raw: string): ParsedMcpServerEntry[] {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return [];
+  const obj = parsed as Record<string, unknown>;
+  const root =
+    obj.mcpServers && typeof obj.mcpServers === "object" && !Array.isArray(obj.mcpServers)
+      ? (obj.mcpServers as Record<string, unknown>)
+      : typeof obj.url === "string" || typeof obj.command === "string"
+        ? { [typeof obj.name === "string" && obj.name.trim() ? obj.name.trim() : "custom"]: obj }
+        : obj;
+  const out: ParsedMcpServerEntry[] = [];
+  for (const [name, entry] of Object.entries(root)) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+    const rec = entry as Record<string, unknown>;
+    const cmd = typeof rec.command === "string" ? rec.command.trim() : "";
+    const args = Array.isArray(rec.args) ? rec.args.map((a) => String(a)) : [];
+    const url =
+      typeof rec.url === "string"
+        ? rec.url.trim()
+        : typeof rec.serverUrl === "string"
+          ? rec.serverUrl.trim()
+          : "";
+    if (!cmd && !url) continue;
+    const envObj =
+      rec.env && typeof rec.env === "object" && !Array.isArray(rec.env)
+        ? (rec.env as Record<string, unknown>)
+        : {};
+    const headersObj =
+      rec.headers && typeof rec.headers === "object" && !Array.isArray(rec.headers)
+        ? (rec.headers as Record<string, unknown>)
+        : {};
+    const risk =
+      rec.risk === "safe" || rec.risk === "moderate" || rec.risk === "sensitive"
+        ? rec.risk
+        : "moderate";
+    out.push({
+      name: name.replace(/[^A-Za-z0-9_.-]/g, "-") || "custom",
+      command: [cmd, ...args].filter(Boolean).join(" "),
+      url,
+      envText: Object.entries(envObj)
+        .map(([k, v]) => `${k}=${String(v ?? "")}`)
+        .join("\n"),
+      headersText: Object.entries(headersObj)
+        .map(([k, v]) => `${k}: ${String(v ?? "")}`)
+        .join("\n"),
+      risk,
+    });
+  }
+  return out;
+}
+
 function MCPCard({
   data,
   onChange,
@@ -3411,38 +3492,89 @@ function MCPCard({
   const t = useT();
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [jsonText, setJsonText] = useState("");
   const review = useReviewOnConnect("mcp", open && adding);
   const [name, setName] = useState("");
   const [command, setCommand] = useState("");
   const [url, setUrl] = useState("");
   const [envText, setEnvText] = useState("");
+  const [headersText, setHeadersText] = useState("");
   const [risk, setRisk] = useState("moderate");
   const [busy, setBusy] = useState<string | null>(null);
+  const [testResult, setTestResult] = useState<MCPTestResult | null>(null);
+  const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
+
+  const buildPayload = () => {
+    const parts = command.trim().split(/\s+/).filter(Boolean);
+    return {
+      review: newServer ? review.choice : undefined,
+      name: name.trim(),
+      command: parts[0] ?? null,
+      args: parts.slice(1),
+      env: parseEnvLines(envText),
+      url: url.trim() || null,
+      headers: parseHeaderLines(headersText),
+      risk,
+    };
+  };
+
+  const resetForm = () => {
+    setName("");
+    setCommand("");
+    setUrl("");
+    setEnvText("");
+    setHeadersText("");
+    setRisk("moderate");
+    setTestResult(null);
+    setImporting(false);
+    setJsonText("");
+    setAdding(false);
+  };
+
+  const test = async () => {
+    setBusy("test");
+    setTestResult(null);
+    try {
+      const res = await api.testMCP(buildPayload());
+      setTestResult(res);
+    } catch (e) {
+      setTestResult({
+        ok: false,
+        tools: [],
+        tool_count: 0,
+        resources: false,
+        error: (e as Error).message,
+      });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const add = async () => {
     setBusy("add");
     try {
-      const parts = command.trim().split(/\s+/).filter(Boolean);
-      await api.addMCP({
-        review: newServer ? review.choice : undefined,
-        name: name.trim(),
-        command: parts[0] ?? null,
-        args: parts.slice(1),
-        env: parseEnvLines(envText),
-        url: url.trim() || null,
-        risk,
-      });
-      setName("");
-      setCommand("");
-      setUrl("");
-      setEnvText("");
-      setAdding(false);
+      await api.addMCP(buildPayload());
+      resetForm();
       toast(t("Server connected"));
       onChange();
     } catch (e) {
       toast((e as Error).message);
     } finally {
       review.reload();
+      setBusy(null);
+    }
+  };
+
+  const reconnect = async (n: string) => {
+    setBusy(`reconnect:${n}`);
+    try {
+      await api.reconnectMCP(n);
+      toast(t("Server reconnected"));
+      onChange();
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
       setBusy(null);
     }
   };
@@ -3459,16 +3591,55 @@ function MCPCard({
     }
   };
 
+  const startEdit = (m: ConnectionsData["mcp"][number]) => {
+    setName(m.name);
+    setCommand(m.command ? [m.command, ...m.args].join(" ") : "");
+    setUrl(m.url ?? "");
+    setEnvText((m.env ?? []).map((e) => `${e.name}=`).join("\n"));
+    setHeadersText((m.headers ?? []).map((h) => `${h.name}: `).join("\n"));
+    setRisk(m.risk || "moderate");
+    setTestResult(null);
+    setImporting(false);
+    setAdding(true);
+    setOpen(true);
+  };
+
+  const applyJson = () => {
+    try {
+      const entries = parseMcpJsonSnippet(jsonText);
+      if (entries.length === 0) {
+        toast(t("No MCP server found in JSON"));
+        return;
+      }
+      const first = entries[0];
+      setName(first.name);
+      setCommand(first.command);
+      setUrl(first.url);
+      setEnvText(first.envText);
+      setHeadersText(first.headersText);
+      setRisk(first.risk);
+      setTestResult(null);
+      setImporting(false);
+      setAdding(true);
+      toast(t("Loaded {name} into the form", { name: first.name }));
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+
   const connected = data.mcp.filter((m) => m.connected).length;
   // what the account's other devices connected and this one has not (contract C3): shown
   // with the server's own sign-in as the action — the key never travels
   const elsewhere = (data.shared ?? []).filter((c) => c.enabled && !c.here);
-  const newServer = !data.mcp.some(server => server.name === name.trim());
+  const newServer = !data.mcp.some((server) => server.name === name.trim());
 
   const prefill = (c: SharedConnector) => {
     setName(c.id);
     setUrl(c.url);
     setCommand("");
+    setHeadersText("");
+    setEnvText("");
+    setTestResult(null);
     setAdding(true);
     setOpen(true);
   };
@@ -3498,56 +3669,131 @@ function MCPCard({
     >
       {data.mcp.length > 0 && (
         <ul className="space-y-1.5">
-          {data.mcp.map((m) => (
-            <li
-              key={m.name}
-              className="flex items-center gap-2.5 rounded-2xl bg-surface-2/60 px-3 py-2"
-            >
-              <span
-                className={cx(
-                  "h-2 w-2 rounded-full",
-                  m.connected ? "bg-emerald-500" : "bg-rose-500",
-                )}
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium truncate">
-                  {m.builtin ? t("This phone") : m.name}
-                </div>
-                <div className="text-[11.5px] text-muted truncate">
-                  {m.builtin ? t("clipboard, notifications, calendar, contacts, location, alarms, photos") : (m.url ?? [m.command, ...m.args].join(" "))} ·{" "}
-                  {t("{n} tools", { n: m.tools })} · {t(m.risk)}
-                  {!m.from_app && !m.builtin && ` · ${t("from config.toml")}`}
-                </div>
-                {(m.env?.length ?? 0) > 0 && (
-                  <div className="text-[11.5px] text-muted truncate">
-                    {t("Environment: {names}", { names: (m.env ?? []).map((e) => e.name).join(", ") })}
+          {data.mcp.map((m) => {
+            const toolsOpen = !!expandedTools[m.name];
+            const toolList = m.tool_list ?? [];
+            const reconnecting = busy === `reconnect:${m.name}`;
+            return (
+              <li
+                key={m.name}
+                className="rounded-2xl bg-surface-2/60 px-3 py-2 space-y-1.5"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={cx(
+                      "h-2 w-2 shrink-0 rounded-full",
+                      m.connected ? "bg-emerald-500" : "bg-rose-500",
+                    )}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13.5px] font-medium truncate">
+                      {m.builtin ? t("This phone") : m.name}
+                    </div>
+                    <div className="text-[11.5px] text-muted truncate">
+                      {m.builtin
+                        ? t("clipboard, notifications, calendar, contacts, location, alarms, photos")
+                        : (m.url ?? [m.command, ...m.args].join(" "))}{" "}
+                      · {t("{n} tools", { n: m.tools })} · {t(m.risk)}
+                      {!m.from_app && !m.builtin && ` · ${t("from config.toml")}`}
+                    </div>
+                    {(m.env?.length ?? 0) > 0 && (
+                      <div className="text-[11.5px] text-muted truncate">
+                        {t("Environment: {names}", {
+                          names: (m.env ?? []).map((e) => e.name).join(", "),
+                        })}
+                      </div>
+                    )}
+                    {(m.headers?.length ?? 0) > 0 && (
+                      <div className="text-[11.5px] text-muted truncate">
+                        {t("Headers: {names}", {
+                          names: (m.headers ?? []).map((h) => h.name).join(", "),
+                        })}
+                      </div>
+                    )}
+                    {[...(m.env ?? []), ...(m.headers ?? [])].some((e) => !e.vault) && (
+                      <div className="text-[11px] text-amber-700 dark:text-amber-300">
+                        {t(
+                          "{names} is written as plain text in config.toml; keep it in the vault and write {{vault:NAME}} instead",
+                          {
+                            names: [...(m.env ?? []), ...(m.headers ?? [])]
+                              .filter((e) => !e.vault)
+                              .map((e) => e.name)
+                              .join(", "),
+                          },
+                        )}
+                      </div>
+                    )}
                   </div>
-                )}
-                {(m.env ?? []).some((e) => !e.vault) && (
-                  <div className="text-[11.5px] text-amber-700 dark:text-amber-300">
-                    {t("{names} is written as plain text in config.toml; keep it in the vault and write {{vault:NAME}} instead", {
-                      names: (m.env ?? []).filter((e) => !e.vault).map((e) => e.name).join(", "),
-                    })}
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    {toolList.length > 0 && (
+                      <button
+                        type="button"
+                        aria-label={toolsOpen ? t("Hide tools") : t("Show tools")}
+                        onClick={() =>
+                          setExpandedTools((prev) => ({ ...prev, [m.name]: !prev[m.name] }))
+                        }
+                        className="p-1.5 rounded-full text-muted hover:bg-surface-2"
+                      >
+                        {toolsOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                      </button>
+                    )}
+                    {!m.builtin && (
+                      <button
+                        type="button"
+                        aria-label={t("Reconnect")}
+                        disabled={busy !== null}
+                        onClick={() => void reconnect(m.name)}
+                        className="p-1.5 rounded-full text-muted hover:bg-surface-2"
+                      >
+                        <RefreshCw size={14} className={cx(reconnecting && "animate-spin")} />
+                      </button>
+                    )}
+                    {m.from_app && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label={t("Edit")}
+                          disabled={busy !== null}
+                          onClick={() => startEdit(m)}
+                          className="p-1.5 rounded-full text-muted hover:bg-surface-2"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={t("Remove")}
+                          disabled={busy === m.name}
+                          onClick={() => void remove(m.name)}
+                          className="p-1.5 rounded-full text-muted hover:bg-surface-2"
+                        >
+                          {busy === m.name ? (
+                            <Loader2 size={15} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={15} />
+                          )}
+                        </button>
+                      </>
+                    )}
                   </div>
+                </div>
+                {toolsOpen && toolList.length > 0 && (
+                  <ul className="border-t border-border/50 pt-1.5 space-y-1 text-[11.5px]">
+                    {toolList.map((tool) => (
+                      <li key={tool.name} className="flex items-start gap-2">
+                        <code className="rounded bg-surface-2 px-1.5 py-0.5 text-[11px] shrink-0">
+                          {tool.original_name}
+                        </code>
+                        <span className="text-muted min-w-0 flex-1 truncate">
+                          {tool.description || tool.name}
+                        </span>
+                        <span className="text-[10.5px] text-muted shrink-0">{t(tool.risk)}</span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-              {m.from_app && (
-                <button
-                  type="button"
-                  aria-label={t("Remove")}
-                  disabled={busy === m.name}
-                  onClick={() => void remove(m.name)}
-                  className="p-1.5 rounded-full text-muted hover:bg-surface-2"
-                >
-                  {busy === m.name ? (
-                    <Loader2 size={15} className="animate-spin" />
-                  ) : (
-                    <Trash2 size={15} />
-                  )}
-                </button>
-              )}
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
       {elsewhere.length > 0 && (
@@ -3561,12 +3807,18 @@ function MCPCard({
               <div className="min-w-0 flex-1">
                 <div className="text-[13.5px] font-medium truncate">{c.label || c.id}</div>
                 <div className="text-[11.5px] text-muted truncate">
-                  {t("Connected on {device}; sign in here to use it on this device", { device: c.device || c.device_id })}
+                  {t("Connected on {device}; sign in here to use it on this device", {
+                    device: c.device || c.device_id,
+                  })}
                   {c.url ? ` · ${c.url}` : ""}
                 </div>
               </div>
               {c.url && (
-                <button type="button" onClick={() => prefill(c)} className={cx(secondaryBtn, "py-1.5 text-[12.5px]")}>
+                <button
+                  type="button"
+                  onClick={() => prefill(c)}
+                  className={cx(secondaryBtn, "py-1.5 text-[12.5px]")}
+                >
                   {t("Sign in here")}
                 </button>
               )}
@@ -3576,12 +3828,73 @@ function MCPCard({
       )}
       {adding ? (
         <div className="space-y-2.5 rounded-2xl border border-border/70 p-3">
+          {importing && (
+            <Field
+              label={t("Paste mcpServers JSON")}
+              hint={t(
+                "Paste a Cursor / Claude Desktop mcpServers JSON snippet to fill or import servers.",
+              )}
+            >
+              <textarea
+                value={jsonText}
+                onChange={(e) => setJsonText(e.target.value)}
+                rows={4}
+                className={cx(inputCls, "resize-none font-mono text-[12px]")}
+                placeholder={'{"mcpServers":{"my-server":{"url":"https://example.com/mcp","headers":{"Authorization":"Bearer ..."}}}}'}
+                spellCheck={false}
+              />
+              <div className="mt-1.5 flex gap-2">
+                <button
+                  type="button"
+                  disabled={!jsonText.trim()}
+                  onClick={applyJson}
+                  className={cx(secondaryBtn, "py-1.5 text-[12.5px]")}
+                >
+                  {t("Fill form")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImporting(false)}
+                  className={cx(secondaryBtn, "py-1.5 text-[12.5px]")}
+                >
+                  {t("Cancel")}
+                </button>
+              </div>
+            </Field>
+          )}
           <Field label={t("Name")}>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={inputCls}
-              placeholder="filesystem"
+              placeholder="my-server"
+            />
+          </Field>
+          <Field
+            label={t("or URL")}
+            hint={t("A remote server over Streamable HTTP.")}
+          >
+            <input
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              className={inputCls}
+              placeholder="https://host/mcp"
+              inputMode="url"
+            />
+          </Field>
+          <Field
+            label={t("HTTP headers")}
+            hint={t(
+              "One Header: value per line (for example Authorization: Bearer ...). Each value goes into the vault; leave the value empty when editing to keep the saved secret.",
+            )}
+          >
+            <textarea
+              value={headersText}
+              onChange={(e) => setHeadersText(e.target.value)}
+              rows={2}
+              className={cx(inputCls, "resize-none font-mono text-[12.5px]")}
+              placeholder={"Authorization: Bearer …"}
+              spellCheck={false}
             />
           </Field>
           <Field
@@ -3613,18 +3926,6 @@ function MCPCard({
             />
           </Field>
           <Field
-            label={t("or URL")}
-            hint={t("A remote server over Streamable HTTP.")}
-          >
-            <input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              className={inputCls}
-              placeholder="https://host/mcp"
-              inputMode="url"
-            />
-          </Field>
-          <Field
             label={t("Risk of its tools")}
             hint={t("Decides when the Sentinel asks you before a call.")}
           >
@@ -3648,14 +3949,40 @@ function MCPCard({
               ))}
             </div>
           </Field>
-          {newServer && review.choice && <Toggle label={t("Follow the new server’s only text resource")}
-            hint={t("If it offers exactly one readable resource, your model can review changes and message you. With several resources, choose what to follow in Feed.")}
-            checked={review.choice.enabled} onChange={review.setEnabled} disabled={busy !== null} />}
-          <div className="flex gap-2">
+          {newServer && review.choice && (
+            <Toggle
+              label={t("Follow the new server’s only text resource")}
+              hint={t(
+                "If it offers exactly one readable resource, your model can review changes and message you. With several resources, choose what to follow in Feed.",
+              )}
+              checked={review.choice.enabled}
+              onChange={review.setEnabled}
+              disabled={busy !== null}
+            />
+          )}
+          {testResult && (
+            <div
+              className={cx(
+                "rounded-xl px-3 py-2 text-[12.5px]",
+                testResult.ok
+                  ? "bg-emerald-500/12 text-emerald-800 dark:text-emerald-200"
+                  : "bg-rose-500/12 text-rose-700 dark:text-rose-300",
+              )}
+            >
+              {testResult.ok
+                ? t("Connected over {transport} · {n} tools", {
+                    transport: testResult.transport || "mcp",
+                    n: testResult.tool_count,
+                  })
+                : testResult.error}
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={
-                busy === "add" || review.loading ||
+                busy !== null ||
+                review.loading ||
                 !name.trim() ||
                 !(command.trim() || url.trim())
               }
@@ -3671,7 +3998,29 @@ function MCPCard({
             </button>
             <button
               type="button"
-              onClick={() => setAdding(false)}
+              disabled={busy !== null || !name.trim() || !(command.trim() || url.trim())}
+              onClick={() => void test()}
+              className={secondaryBtn}
+            >
+              {busy === "test" ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Check size={15} />
+              )}{" "}
+              {t("Test connection")}
+            </button>
+            {!importing && (
+              <button
+                type="button"
+                onClick={() => setImporting(true)}
+                className={secondaryBtn}
+              >
+                <Upload size={15} /> {t("Import JSON")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={resetForm}
               className={secondaryBtn}
             >
               {t("Cancel")}
@@ -3679,13 +4028,25 @@ function MCPCard({
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className={secondaryBtn}
-        >
-          <Plus size={16} /> {t("Add a server")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className={secondaryBtn}
+          >
+            <Plus size={16} /> {t("Add a server")}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAdding(true);
+              setImporting(true);
+            }}
+            className={secondaryBtn}
+          >
+            <Upload size={15} /> {t("Import JSON")}
+          </button>
+        </div>
       )}
     </Card>
   );

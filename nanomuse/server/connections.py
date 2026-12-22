@@ -451,6 +451,14 @@ def mcp_env_vault_name(server: str, key: str) -> str:
     return f"MCP_{stem}_{field}"
 
 
+def mcp_header_vault_name(server: str, key: str) -> str:
+    """The vault entry an MCP server's ``headers`` value is kept under when added from the app:
+    ``MCP_<SERVER>_HEADER_<KEY>``."""
+    stem = re.sub(r"[^A-Z0-9]+", "_", server.upper()).strip("_") or "SERVER"
+    field = re.sub(r"[^A-Z0-9]+", "_", key.upper()).strip("_") or "HEADER"
+    return f"MCP_{stem}_HEADER_{field}"
+
+
 def _link_or_path(url: str) -> bool:
     """An http(s)/file link, or a path: absolute, ``~``, or a Windows drive letter."""
     return url.startswith(("http://", "https://", "file://", "/", "~")) or bool(
@@ -559,10 +567,19 @@ class Connections:
         )
         app_mcp = {m["name"] for m in (self.data.get("mcp") or {}).get("servers") or []}
         live_tools: dict[str, int] = {}
+        live_tool_list: dict[str, list[dict[str, str]]] = {}
         for t in self.svc.app.tools:
             server = getattr(t, "server", None)
             if server:
                 live_tools[server] = live_tools.get(server, 0) + 1
+                live_tool_list.setdefault(server, []).append(
+                    {
+                        "name": t.name,
+                        "original_name": str(getattr(t, "original_name", t.name)),
+                        "description": (t.description or "")[:200],
+                        "risk": t.risk.value,
+                    }
+                )
         resource_readers = self._context_readers()
         return {
             "llm": {
@@ -625,6 +642,7 @@ class Connections:
                     "url": m.url,
                     "risk": m.risk.value,
                     "tools": live_tools.get(m.name, 0),
+                    "tool_list": live_tool_list.get(m.name, []),
                     "connected": m.name in live_tools or m.name in resource_readers,
                     "from_app": m.name in app_mcp,
                     "builtin": False,
@@ -634,10 +652,14 @@ class Connections:
                         {"name": k, "vault": self.vault.has_placeholders(v)}
                         for k, v in m.env.items()
                     ],
+                    "headers": [
+                        {"name": k, "vault": self.vault.has_placeholders(v)}
+                        for k, v in m.headers.items()
+                    ],
                 }
                 for m in s.mcp.servers
             ]
-            + self._device_mcp_view(live_tools),
+            + self._device_mcp_view(live_tools, live_tool_list),
             # connections the account's other devices hold (contract C3): a name and a
             # kind, never a key; ``here`` when a server of that name is connected on this one
             "shared": self._shared_view(),
@@ -1390,7 +1412,11 @@ class Connections:
         return {"ok": True, "contacts": status["count"], "sources": len(status["sources"])}
 
     # ------------------------------------------------------------------ phone (GUI)
-    def _device_mcp_view(self, live_tools: dict[str, int]) -> list[dict[str, Any]]:
+    def _device_mcp_view(
+        self,
+        live_tools: dict[str, int],
+        live_tool_list: dict[str, list[dict[str, str]]] | None = None,
+    ) -> list[dict[str, Any]]:
         """On the phone, the app's own capabilities are an MCP server too (`device`), not
         in the config file: shown with the others, without a remove button."""
         from nanomuse.runtime import DEVICE_SERVER
@@ -1406,10 +1432,12 @@ class Connections:
                 "url": dev.host_url + "/mcp",
                 "risk": "moderate",
                 "tools": live_tools.get(DEVICE_SERVER, 0),
+                "tool_list": (live_tool_list or {}).get(DEVICE_SERVER, []),
                 "connected": DEVICE_SERVER in live_tools,
                 "from_app": False,
                 "builtin": True,
                 "env": [],
+                "headers": [],
             }
         ]
 
@@ -1771,44 +1799,155 @@ class Connections:
         )
         return [row for group in groups for row in group]
 
-    async def add_mcp(self, body: dict[str, Any]) -> dict[str, Any]:
-        """Connect a server and keep it. The values of its ``env`` go into the vault
-        (``MCP_<SERVER>_<KEY>``) and ``app-settings.json`` keeps ``{{vault:NAME}}``
-        references, as it does for every other secret; a value typed as a reference
-        already is kept as written."""
-        cfg = MCPServerSettings.model_validate(
-            {
-                k: v
-                for k, v in body.items()
-                if k
-                in ("name", "command", "args", "env", "url", "risk", "egress", "reads_private_data")
-            }
+    def _parse_mcp_body(self, body: dict[str, Any]) -> MCPServerSettings:
+        allowed = (
+            "name",
+            "command",
+            "args",
+            "env",
+            "url",
+            "headers",
+            "risk",
+            "egress",
+            "reads_private_data",
+            "connect_timeout_s",
+            "call_timeout_s",
         )
+        raw = {k: v for k, v in body.items() if k in allowed and v is not None}
+        cfg = MCPServerSettings.model_validate(raw)
         if not cfg.name.strip():
             raise ValueError("the server needs a name")
         if not (cfg.command or cfg.url):
             raise ValueError("give either a command to run or a URL to connect to")
-        review = body.get("review")
-        new_connection = not any(s.name == cfg.name for s in self.settings.mcp.servers)
+        return cfg
+
+    def _existing_mcp(self, name: str) -> MCPServerSettings | None:
+        return next((s for s in self.settings.mcp.servers if s.name == name), None)
+
+    async def test_mcp(self, body: dict[str, Any]) -> dict[str, Any]:
+        """Probe a custom MCP server without saving settings or modifying the vault."""
+        cfg = self._parse_mcp_body(body)
+        existing = self._existing_mcp(cfg.name)
         env: dict[str, str] = {}
         for key, value in cfg.env.items():
             if not key.strip():
                 raise ValueError("an environment variable needs a name")
-            if value and not self.vault.has_placeholders(value):
+            if not value and existing and key in existing.env:
+                env[key] = existing.env[key]
+            else:
+                env[key] = value
+        headers: dict[str, str] = {}
+        for key, value in cfg.headers.items():
+            if not key.strip():
+                raise ValueError("a header needs a name")
+            if not value and existing and key in existing.headers:
+                headers[key] = existing.headers[key]
+            else:
+                headers[key] = value
+        probe_cfg = cfg.model_copy(update={"env": env, "headers": headers})
+        # Redact both vault secrets and any freshly typed secrets in this test request.
+        extra_secrets = [
+            v
+            for v in (*env.values(), *headers.values())
+            if v and not self.vault.has_placeholders(v)
+        ]
+
+        def _redact(text: str) -> str:
+            out = self.vault.redact(text)
+            for secret in extra_secrets:
+                if len(secret) >= 4:
+                    out = out.replace(secret, "***")
+            return out
+
+        manager = MCPManager(
+            [probe_cfg],
+            resolve=lambda v: self.vault.resolve(v, strict=False),
+            redact=_redact,
+        )
+        return await manager.probe(probe_cfg)
+
+    async def reconnect_mcp(self, name: str) -> dict[str, Any]:
+        """Reconnect an already configured MCP server and refresh its tools."""
+        cfg = self._existing_mcp(name)
+        if cfg is None:
+            raise KeyError(f"no such server: {name}")
+        for t in [t for t in self.svc.app.tools if getattr(t, "server", None) == name]:
+            self.svc.app.tools.remove(t.name)
+        if self.svc.app.mcp is not None:
+            self.svc.app.mcp.resource_readers.pop(name, None)
+        old_manager = self._mcp.pop(name, None)
+        if old_manager is not None:
+            await old_manager.close()
+        manager = MCPManager(
+            [cfg], resolve=lambda v: self.vault.resolve(v, strict=False), redact=self.vault.redact
+        )
+        tools = await manager.connect()
+        if not tools and cfg.name not in manager.resource_readers:
+            await manager.close()
+            self._publish()
+            raise RuntimeError(f"could not reconnect to '{cfg.name}' (see the server log)")
+        self._mcp[cfg.name] = manager
+        self.svc.app.tools.add(*tools)
+        self._publish()
+        return self.view()
+
+    async def add_mcp(self, body: dict[str, Any]) -> dict[str, Any]:
+        """Connect a server and keep it. The values of its ``env`` and ``headers`` go into
+        the vault (``MCP_<SERVER>_<KEY>`` / ``MCP_<SERVER>_HEADER_<KEY>``) and
+        ``app-settings.json`` keeps ``{{vault:NAME}}`` references, as it does for every other
+        secret; a value typed as a reference already is kept as written. When updating an
+        existing server, leaving an existing key's value empty keeps its saved vault reference."""
+        cfg = self._parse_mcp_body(body)
+        review = body.get("review")
+        existing = self._existing_mcp(cfg.name)
+        new_connection = existing is None
+        stored = (self.data.get("mcp") or {}).get("servers") or []
+        old_stored = next((m for m in stored if m.get("name") == cfg.name), None)
+        old_env = (old_stored or {}).get("env") or (existing.env if existing else {})
+        old_headers = (old_stored or {}).get("headers") or (existing.headers if existing else {})
+
+        env: dict[str, str] = {}
+        for key, value in cfg.env.items():
+            if not key.strip():
+                raise ValueError("an environment variable needs a name")
+            if not value and key in old_env and self.vault.has_placeholders(str(old_env[key])):
+                value = str(old_env[key])
+            elif value and not self.vault.has_placeholders(value):
                 secret = mcp_env_vault_name(cfg.name, key)
                 self.vault.set(secret, value)
                 value = "{{vault:" + secret + "}}"
             env[key] = value
-        cfg = cfg.model_copy(update={"env": env})
+
+        headers: dict[str, str] = {}
+        for key, value in cfg.headers.items():
+            if not key.strip():
+                raise ValueError("a header needs a name")
+            if (
+                not value
+                and key in old_headers
+                and self.vault.has_placeholders(str(old_headers[key]))
+            ):
+                value = str(old_headers[key])
+            elif value and not self.vault.has_placeholders(value):
+                secret = mcp_header_vault_name(cfg.name, key)
+                self.vault.set(secret, value)
+                value = "{{vault:" + secret + "}}"
+            headers[key] = value
+
+        cfg = cfg.model_copy(update={"env": env, "headers": headers})
         await self.remove_mcp(cfg.name, save=False)
-        stored = (self.data.get("mcp") or {}).get("servers") or []
         servers = [m for m in stored if m.get("name") != cfg.name]
-        # a server replaced under the same name: the vault entries its old `env` made
+        # a server replaced under the same name: the vault entries its old `env`/`headers` made
         # and the new one does not name go with it
-        keep = set(self._mcp_env_secrets(cfg.name, env))
+        keep = set(self._mcp_env_secrets(cfg.name, env)) | set(
+            self._mcp_header_secrets(cfg.name, headers)
+        )
         for old in stored:
             if old.get("name") == cfg.name:
-                for secret in self._mcp_env_secrets(cfg.name, old.get("env") or {}):
+                for secret in (
+                    *self._mcp_env_secrets(cfg.name, old.get("env") or {}),
+                    *self._mcp_header_secrets(cfg.name, old.get("headers") or {}),
+                ):
                     if secret not in keep:
                         self.vault.delete(secret)
         servers.append(cfg.model_dump(mode="json"))
@@ -1864,11 +2003,14 @@ class Connections:
             await manager.close()
         self.settings.mcp.servers = [m for m in self.settings.mcp.servers if m.name != name]
         if save:
-            # the vault entries `add_mcp` made for this server's env go with it; one the
+            # the vault entries `add_mcp` made for this server's env/headers go with it; one the
             # person set themselves (any other name) stays
             for m in servers:
                 if m.get("name") == name:
-                    for secret in self._mcp_env_secrets(name, m.get("env") or {}):
+                    for secret in (
+                        *self._mcp_env_secrets(name, m.get("env") or {}),
+                        *self._mcp_header_secrets(name, m.get("headers") or {}),
+                    ):
                         self.vault.delete(secret)
             self.data["mcp"] = {"servers": [m for m in servers if m.get("name") != name]}
             self._save()
@@ -1883,6 +2025,18 @@ class Connections:
         prefix = mcp_env_vault_name(server, "x").rsplit("_", 1)[0] + "_"
         out: list[str] = []
         for value in env.values():
+            for match in PLACEHOLDER_RE.finditer(str(value)):
+                if match.group(1).startswith(prefix):
+                    out.append(match.group(1))
+        return out
+
+    @staticmethod
+    def _mcp_header_secrets(server: str, headers: dict[str, Any]) -> list[str]:
+        """The vault entries a ``headers`` block references under this server's header prefix
+        (``MCP_<SERVER>_HEADER_``), the ones ``add_mcp`` created and ``remove_mcp`` may delete."""
+        prefix = mcp_header_vault_name(server, "x").rsplit("_", 1)[0] + "_"
+        out: list[str] = []
+        for value in headers.values():
             for match in PLACEHOLDER_RE.finditer(str(value)):
                 if match.group(1).startswith(prefix):
                     out.append(match.group(1))

@@ -477,6 +477,12 @@ export const api = {
   setBrowser: (enabled: boolean) =>
     request<ConnectionsData["browser"]>("/api/connections/browser", { method: "PUT", body: JSON.stringify({ enabled }) }),
   addMCP: (body: Record<string, unknown>) => request<ConnectionsData>("/api/connections/mcp", json(body)),
+  testMCP: (body: Record<string, unknown>) =>
+    request<import("./types").MCPTestResult>("/api/connections/mcp/test", json(body)),
+  reconnectMCP: (name: string) =>
+    request<ConnectionsData>(`/api/connections/mcp/${encodeURIComponent(name)}/reconnect`, {
+      method: "POST",
+    }),
   removeMCP: (name: string) =>
     request<{ ok: boolean }>(`/api/connections/mcp/${encodeURIComponent(name)}`, { method: "DELETE" }),
   vaultSet: (name: string, value: string) =>

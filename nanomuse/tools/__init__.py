@@ -5,6 +5,8 @@ from nanomuse.tools.contacts_tool import Contacts
 from nanomuse.tools.email_tool import ReadEmails, SendEmail
 from nanomuse.tools.files import Files
 from nanomuse.tools.goal_tools import Goals
+from nanomuse.tools.guardrails_tool import ActionGuardTool
+from nanomuse.tools.image_enhance import ImageEnhance
 from nanomuse.tools.mcp_tools import MCPManager, MCPTool
 from nanomuse.tools.memory_tools import Forget, ProfileDoc, Recall, Remember
 from nanomuse.tools.reminder_tools import Reminders
@@ -15,6 +17,7 @@ from nanomuse.tools.trigger_tools import Triggers
 from nanomuse.tools.web import WebFetch, WebSearch
 
 __all__ = [
+    "ActionGuardTool",
     "AskUser",
     "BaseTool",
     "Browser",
@@ -24,6 +27,7 @@ __all__ = [
     "Files",
     "Forget",
     "Goals",
+    "ImageEnhance",
     "MCPManager",
     "MCPTool",
     "ProfileDoc",
