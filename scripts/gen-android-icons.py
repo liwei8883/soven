@@ -26,10 +26,10 @@ ROOT = Path(__file__).resolve().parents[1]
 BRAND = ROOT / "assets" / "brand"
 RES = ROOT / "android" / "src" / "android" / "app" / "src" / "main" / "res"
 
-STROKE_START = "#015CFB"
-STROKE_END = "#0186FB"
-TILE_LIGHT = "#FFFFFF"
-TILE_DARK = "#0F1B33"
+STROKE_START = "#1C1C1E"
+STROKE_END = "#1C1C1E"
+TILE_LIGHT = "#E6EFF9"
+TILE_DARK = "#141D2E"
 SCALE, OFFSET = 0.72, 18.0
 TOKEN = re.compile(r"[MLCZ]|-?\d*\.?\d+")
 

@@ -1,43 +1,40 @@
 # Soven brand
 
-Decided 2026-09-24. The app icon and the in-app colour system are one decision: the palette
-is derived from the icon so the whole app matches the tile on the home screen.
+Decided 2026-12-22. The app icon and visual identity reflect Soven (*Sovereign* + *Haven*): calm,
+legible, and understated.
 
 ## The mark
 
-One continuous pen stroke that reads as an **N**: a hooked entry, one rounded peak, a long
-diagonal, a tight valley, and an upward exit: an N with one arch, drawn without lifting the
-pen. The mark is abstract on purpose: it is a gesture first and a letter second.
+The **Soven** wordmark in clean neo-grotesque charcoal (`#1C1C1E`), centered on a soft diagonal
+gradient tile that transitions from pale sky blue (`#A8C7F5`) through misty ice (`#DCE9F7`) to
+warm ivory cream (`#FCEFE2`).
 
-- Source of truth: `assets/brand/soven-icon-source-1024.png` (final render, white squircle on
-  brand blue). Everything else is derived from it.
-- `assets/brand/soven-mark.svg`: the stroke alone, traced as a single filled path, viewBox
-  `0 0 100 100` in tile coordinates, gradient fill.
-- `assets/brand/soven-icon.svg`: white squircle tile (`rx=27`) + mark. This is the app icon.
-- `assets/brand/soven-icon-on-blue.svg`: the icon on the brand-blue backdrop, for
-  store listings and the splash only. Wherever the icon stands for the app (README, site,
-  social card, favicon) it is the plain tile: white, the mark, a hairline edge, no backdrop.
-- `assets/brand/soven-mark-rgba-688.png`: the stroke with alpha, 688 px, raster fallback.
-- `docs/app-icon.png`: the tile rendered with rounded corners (27 % radius, transparent
-  outside, a hairline `#D9D9DE` edge so it keeps its shape on white), 512 px: the icon as it
-  sits on a home screen. This is the README hero and the picture to use wherever
-  the app is shown as an app.
+- Source of truth: `assets/brand/soven-icon-source-1024.png` (1024 × 1024 full-bleed square tile).
+- `assets/brand/soven-mark.svg`: the wordmark alone as a single compound `M/L/C/Z` path, viewBox
+  `0 0 100 100` in tile coordinates, `#1C1C1E` fill.
+- `assets/brand/soven-icon.svg`: rounded squircle tile (`rx=27`, hairline `#D4DAE3` edge) +
+  sky-to-ivory gradient + wordmark. This is the app icon and favicon.
+- `assets/brand/soven-icon-on-blue.svg`: the tile framed on a soft sky backdrop for store listings
+  and splash art.
+- `assets/brand/soven-mark-rgba-688.png`: transparent 688 px raster fallback of the wordmark.
+- `assets/brand/soven-cover.png` / `assets/brand/soven-cover.svg`: wide README hero banner.
+- `docs/app-icon.png`: 512 px rounded-squircle RGBA icon with a hairline edge.
 
-The icon is **not** the mascot. The default face is the bundled **dragon** (`web/public/avatars/`,
-the Android app's `avatar/`); the other choices are an emoji on a colour and a face made in
-the avatar studio. The red panda of the early releases retired in 0.1.23. Never put the dragon
-(or the old red panda) on the launcher icon, and never put the N mark in the chat as a face.
+The icon is **not** the agent's chat avatar. The default face is the bundled **dragon**
+(`web/public/avatars/`, Android `avatar/`); users can pick an emoji or create one in the avatar
+studio.
 
 ## Colour
 
-Measured from the icon.
+Sampled from the icon tile and wordmark.
 
 | Token | Value | Use |
 |---|---|---|
-| `brand.stroke.start` | `#015CFB` | left end of the mark's gradient |
-| `brand.stroke.end` | `#0186FB` | right end of the mark's gradient |
-| `brand.blue` | `#0078FD` | backdrop behind the tile; splash; hero backgrounds |
-| `tile` | `#FFFFFF` | icon tile |
+| `brand.tile.start` | `#A8C7F5` | top-left sky blue of the tile gradient |
+| `brand.tile.mid` | `#DCE9F7` | misty ice center transition |
+| `brand.tile.end` | `#FCEFE2` | bottom-right warm ivory cream |
+| `brand.ink` | `#1C1C1E` | wordmark fill on light surfaces |
+| `brand.dark.tile` | `#141D2E` | dark-mode icon backdrop |
 
 ### Light theme
 
