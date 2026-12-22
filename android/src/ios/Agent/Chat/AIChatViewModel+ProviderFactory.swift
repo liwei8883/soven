@@ -10,9 +10,9 @@ extension AIChatViewModel {
 
     /// Construct an AgentProvider from a ModelEntry by looking up its ProviderInstance and credential.
     func makeAgentProvider(for entry: ModelEntry) async -> AgentProvider {
-        // nanoMuse: every call the loop makes says which chat and turn it belongs to (NanoMuseProvenance, relay 0.31)
+        // Soven: every call the loop makes says which chat and turn it belongs to (SovenProvenance, relay 0.31)
         let provider = await Self.makeAgentProvider(for: entry)
-        return NanoMuseProvenance.wrap(provider) { [weak self] in
+        return SovenProvenance.wrap(provider) { [weak self] in
             (session: self?.sessionId, turns: self?.messages.filter { $0.role == .user }.count ?? 0)
         }
     }
@@ -22,12 +22,12 @@ extension AIChatViewModel {
     /// method, since the resolution depends only on global state
     /// (ProviderConfigStore + LLMProviderFactory).
     static func makeAgentProvider(for entry: ModelEntry) async -> AgentProvider {
-        // nanoMuse: a turn answered on the person's own key joins the account's record (NanoMuseOwnTurns)
+        // Soven: a turn answered on the person's own key joins the account's record (SovenOwnTurns)
         let bare = await makeBareAgentProvider(for: entry)
-        return NanoMuseOwnTurns.wrap(entry: entry, bare)
+        return SovenOwnTurns.wrap(entry: entry, bare)
     }
 
-    static func makeBareAgentProvider(for entry: ModelEntry) async -> AgentProvider { // nanoMuse: was makeAgentProvider
+    static func makeBareAgentProvider(for entry: ModelEntry) async -> AgentProvider { // Soven: was makeAgentProvider
         let store = ProviderConfigStore.shared
         guard let instance = store.instance(for: entry.providerInstanceId) else {
             logger.error("No ProviderInstance found for entry \(entry.id)")
@@ -170,7 +170,7 @@ extension AIChatViewModel {
             let orProvider = OpenAIProvider(apiKey: key, model: entry.model, customBaseURL: customBase ?? "https://openrouter.ai/api", appendV1Suffix: customBase == nil)
             orProvider.extraHeaders = [
                 "HTTP-Referer": "https://github.com/OpenMinis/OpenMinis",
-                "X-Title": "nanoMuse App",
+                "X-Title": "Soven App",
             ]
             orProvider.useOpenRouterCompat = true
             return LLMProviderFactory.applyCustomUserAgent(orProvider, instance: instance)
@@ -273,7 +273,7 @@ extension AIChatViewModel {
     private static let resolveNilSentinel = "\u{0}nil"
 
     func resolveCurrentEntry() -> ModelEntry? {
-        if let once = NanoMuseCloudOnce.entry() { return once } // nanoMuse: "Use nanoMuse Cloud this time" takes this one turn, the binding stays
+        if let once = SovenCloudOnce.entry() { return once } // Soven: "Use Soven Cloud this time" takes this one turn, the binding stays
         let store = ProviderConfigStore.shared
         let key = ResolveCacheKey(
             sessionId: sessionId ?? "",
@@ -301,8 +301,8 @@ extension AIChatViewModel {
         if let sid = sessionId, let binding = store.binding(for: sid) {
             switch binding.primarySource {
             case .directEntry(let entryId, _):
-                // nanoMuse: a pinned entry whose provider is switched off (nanoMuse Cloud with
-                // *Use nanoMuse Cloud models* off, or any disabled provider) falls through to the
+                // Soven: a pinned entry whose provider is switched off (Soven Cloud with
+                // *Use Soven Cloud models* off, or any disabled provider) falls through to the
                 // default group like a deleted one, so the switch is honoured by old chats too.
                 if let entry = store.entry(for: entryId),
                    store.instance(for: entry.providerInstanceId)?.isEnabled ?? false {
@@ -487,7 +487,7 @@ extension AIChatViewModel {
             // Explicit user pick: honor it as long as the entry still exists
             // (deleted → nil so the caller can fall through, mirroring the
             // historical auto-path behavior).
-            // nanoMuse: and its provider is still switched on (see resolveCurrentEntryUncached).
+            // Soven: and its provider is still switched on (see resolveCurrentEntryUncached).
             guard let entry = store.entry(for: entryId),
                   store.instance(for: entry.providerInstanceId)?.isEnabled ?? false else { return nil }
             return entry

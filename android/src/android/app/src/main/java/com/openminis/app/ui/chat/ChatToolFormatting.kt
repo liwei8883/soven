@@ -78,7 +78,7 @@ internal fun toolIconFor(toolName: String) = when (toolName) {
     else -> Icons.Default.Build
 }
 
-// Helper: tool display name for "nanoMuse is using X"
+// Helper: tool display name for "Soven is using X"
 internal fun toolDisplayName(toolName: String): String = when (toolName) {
     "shell_execute" -> "terminal"
     "file_read" -> "file reader"
@@ -94,38 +94,38 @@ internal fun toolDisplayName(toolName: String): String = when (toolName) {
 }
 
 /**
- * Full "nanoMuse is …" label shown in the tool detail sheet's bottom bar.
+ * Full "Soven is …" label shown in the tool detail sheet's bottom bar.
  * Mirrors iOS ToolLiveSheet.toolTitle so the wording matches per tool.
  */
 internal fun toolTitleLabel(toolName: String): String = when (toolName) {
-    "shell_execute" -> "nanoMuse is using Shell"
-    "file_read" -> "nanoMuse is reading File"
-    "file_write" -> "nanoMuse is using Editor"
-    "file_edit" -> "nanoMuse is editing File"
-    "browser_use" -> "nanoMuse is using Browser"
-    "hands_run" -> "nanoMuse is using Screen"
-    "read_image" -> "nanoMuse is reading Image"
-    "memory_write", "memory_get" -> "nanoMuse is using Memory"
-    "web_search" -> "nanoMuse is using Search"
-    else -> "nanoMuse is using ${toolDisplayName(toolName)}"
+    "shell_execute" -> "Soven is using Shell"
+    "file_read" -> "Soven is reading File"
+    "file_write" -> "Soven is using Editor"
+    "file_edit" -> "Soven is editing File"
+    "browser_use" -> "Soven is using Browser"
+    "hands_run" -> "Soven is using Screen"
+    "read_image" -> "Soven is reading Image"
+    "memory_write", "memory_get" -> "Soven is using Memory"
+    "web_search" -> "Soven is using Search"
+    else -> "Soven is using ${toolDisplayName(toolName)}"
 }
 
-// nanoMuse: the same label once the step is over (issue #67 — the sheet's bottom bar
+// Soven: the same label once the step is over (issue #67 — the sheet's bottom bar
 // kept saying "is using" for a step that had finished long ago). Present tense while it
 // runs; what happened afterwards.
 internal fun toolTitleLabel(toolName: String, status: ToolBlockStatus?): String = when (status) {
     null, ToolBlockStatus.RUNNING, ToolBlockStatus.STREAMING, ToolBlockStatus.PENDING -> toolTitleLabel(toolName)
     ToolBlockStatus.SUCCESS -> when (toolName) {
-        "shell_execute" -> "nanoMuse used Shell"
-        "file_read" -> "nanoMuse read File"
-        "file_write" -> "nanoMuse used Editor"
-        "file_edit" -> "nanoMuse edited File"
-        "browser_use" -> "nanoMuse used Browser"
-        "hands_run" -> "nanoMuse used Screen"
-        "read_image" -> "nanoMuse read Image"
-        "memory_write", "memory_get" -> "nanoMuse used Memory"
-        "web_search" -> "nanoMuse used Search"
-        else -> "nanoMuse used ${toolDisplayName(toolName)}"
+        "shell_execute" -> "Soven used Shell"
+        "file_read" -> "Soven read File"
+        "file_write" -> "Soven used Editor"
+        "file_edit" -> "Soven edited File"
+        "browser_use" -> "Soven used Browser"
+        "hands_run" -> "Soven used Screen"
+        "read_image" -> "Soven read Image"
+        "memory_write", "memory_get" -> "Soven used Memory"
+        "web_search" -> "Soven used Search"
+        else -> "Soven used ${toolDisplayName(toolName)}"
     }
     ToolBlockStatus.FAILED -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }} failed"
     ToolBlockStatus.CANCELLED -> "${toolDisplayName(toolName).replaceFirstChar { it.uppercase() }} stopped"

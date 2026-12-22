@@ -34,18 +34,18 @@ web:
   - changed-files:
       - any-glob-to-any-file:
           - "web/**"
-          - "nanomuse/server/static/**"
+          - "soven/server/static/**"
           - "demo/**"
 
 runtime:
   - changed-files:
       - any-glob-to-any-file:
-          # nanomuse/ without nanomuse/server/static/, the committed web build (that is `web`,
-          # above): the four globs together cover every other file under nanomuse/
-          - "nanomuse/*"
-          - "nanomuse/!(server)/**"
-          - "nanomuse/server/*"
-          - "nanomuse/server/!(static)/**"
+          # soven/ without soven/server/static/, the committed web build (that is `web`,
+          # above): the four globs together cover every other file under soven/
+          - "soven/*"
+          - "soven/!(server)/**"
+          - "soven/server/*"
+          - "soven/server/!(static)/**"
           - "tests/**"
           - "pyproject.toml"
           - "Dockerfile"

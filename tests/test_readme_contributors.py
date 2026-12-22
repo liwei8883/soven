@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "readme-contributors.py"
 
 PEOPLE = [
-    {"login": "lgy0404", "id": 63797388, "type": "User", "contributions": 900},
+    {"login": "liwei8883", "id": 100000, "type": "User", "contributions": 900},
     {"login": "alice", "id": 1, "type": "User", "contributions": 22},
     {"login": "dependabot[bot]", "id": 49699333, "type": "Bot", "contributions": 5},
     {"login": "bob", "id": 2, "type": "User", "contributions": 1},
 ]
 
-README = """# nanoMuse
+README = """# Soven
 
 ## Community Contributors
 
@@ -56,7 +56,7 @@ def test_the_block_lists_the_community_in_github_order_without_maintainers_or_bo
         '<a href="https://github.com/alice"><img src="https://avatars.githubusercontent.com/u/1'
         '?v=4&s=48" width="48" height="48" alt="alice"></a>'
     ) in block
-    assert "lgy0404" not in block and "dependabot" not in block
+    assert "liwei8883" not in block and "dependabot" not in block
     assert script.render([]) == "<p>\n</p>"
 
 
@@ -91,7 +91,7 @@ def test_main_rewrites_every_readme_and_check_reports_the_ones_behind(
     for f in files:
         text = f.read_text(encoding="utf-8")
         assert "old" not in text and 'alt="alice"' in text and 'alt="bob"' in text
-        assert text.startswith("# nanoMuse\n") and text.endswith("## License\n")
+        assert text.startswith("# Soven\n") and text.endswith("## License\n")
 
     assert script.main(["--check", "--from-json", str(people), "--root", str(tmp_path)]) == 0
     assert "contributors current (alice, bob)" in capsys.readouterr().out
@@ -106,7 +106,7 @@ def test_the_ten_readmes_carry_the_block_and_the_maintainer_card(script: ModuleT
         text = path.read_text(encoding="utf-8")
         assert text.count(script.START) == 1 and text.count(script.END) == 1, path.name
         assert text.index(script.START) < text.index(script.END), path.name
-        assert 'href="https://github.com/lgy0404"' in text, path.name
+        assert 'href="https://github.com/liwei8883"' in text, path.name
         # The same badge URL twice (badge row and footer): one camo URL, one view per visit.
-        assert text.count("hits.sh/github.com/nano-muse/nanoMuse.svg?") == 2, path.name
-        assert "lgy0404" not in text[text.index(script.START) : text.index(script.END)], path.name
+        assert text.count("hits.sh/github.com/liwei8883/soven.svg?") == 2, path.name
+        assert "liwei8883" not in text[text.index(script.START) : text.index(script.END)], path.name

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanomuse.server.watch_discovery import (
+from soven.server.watch_discovery import (
     MAX_CANDIDATES,
     normalize_watch,
     reference_watches,

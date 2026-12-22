@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.vault import CredentialVault
-from nanomuse.vault.vault import VaultError
+from soven.vault import CredentialVault
+from soven.vault.vault import VaultError
 
 
 def test_vault_roundtrip(tmp_path: Path):

@@ -6,16 +6,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from nanomuse_cloud import providers as pv
+from soven_cloud import providers as pv
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCS = "https://nanomuse.cn/own-key"
+DOCS = "https://soven.cn/own-key"
 
 
 def test_catalogue_copy_is_the_runtimes():
     """`node scripts/providers-json.mjs` writes the relay's copy; it must be byte-identical
     to the source of truth (CI runs `--check`, this test says the same from Python)."""
-    source = ROOT / "nanomuse" / "llm" / "providers.json"
+    source = ROOT / "soven" / "llm" / "providers.json"
     if not source.exists():  # the relay installed on its own, without the monorepo
         return
     assert pv.CATALOGUE.read_bytes() == source.read_bytes()

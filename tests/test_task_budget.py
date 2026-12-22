@@ -7,16 +7,16 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanomuse.agent import MuseAgent
-from nanomuse.agent.context import fit_context
-from nanomuse.config import Settings, TaskBudgetSettings
-from nanomuse.llm import MockLLM
-from nanomuse.llm import budget as budgets
-from nanomuse.logger import logger
-from nanomuse.schema import AgentState, Function, LLMResponse, Message, Role, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.base import BaseTool, ToolCollection
-from nanomuse.ui import HeadlessUI
+from soven.agent import MuseAgent
+from soven.agent.context import fit_context
+from soven.config import Settings, TaskBudgetSettings
+from soven.llm import MockLLM
+from soven.llm import budget as budgets
+from soven.logger import logger
+from soven.schema import AgentState, Function, LLMResponse, Message, Role, ToolCall, ToolResult
+from soven.sentinel import AuditLog, Sentinel
+from soven.tools.base import BaseTool, ToolCollection
+from soven.ui import HeadlessUI
 
 
 class Counter(BaseTool):

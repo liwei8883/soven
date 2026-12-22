@@ -262,10 +262,10 @@ extension AIChatViewModel {
             // boundaries by id after restore.
             var agentMsg = raw.toAgentMessage(mediaResolver: resolver)
             agentMsg.dbMessageId = raw.id
-            // nanoMuse: a local watch offer is usable when the person replies, with external titles marked as evidence.
-            if raw.id.hasPrefix(NanoMuseOutreachJournal.localPublicPrefix) {
+            // Soven: a local watch offer is usable when the person replies, with external titles marked as evidence.
+            if raw.id.hasPrefix(SovenOutreachJournal.localPublicPrefix) {
                 if raw.role == .assistant, raw.parts.count == 1, case .text(let display) = raw.parts.first,
-                   let context = NanoMusePublicReview.historyText(displayed: display) {
+                   let context = SovenPublicReview.historyText(displayed: display) {
                     agentMsg.parts = [.text(context)]
                     loadedHistory.append(agentMsg)
                 }
@@ -294,11 +294,11 @@ extension AIChatViewModel {
             }
 
             if raw.role == .assistant {
-                // nanoMuse: C8 — a reply that came down from another device is its own bubble; it
+                // Soven: C8 — a reply that came down from another device is its own bubble; it
                 // never folds into this phone's turn (nor the other way round), so the caption is honest.
-                if raw.id.hasPrefix(NanoMuseOutreachJournal.messagePrefix) { currentAssistant = nil } // nanoMuse: a proactive check-in starts its own bubble.
-                let nmOrigin = NanoMuseSync.shared.fromDevice(mid: raw.id) // nanoMuse:
-                if let assistant = currentAssistant, assistant.nmFromDevice == nmOrigin { // nanoMuse: was `if let assistant = currentAssistant`
+                if raw.id.hasPrefix(SovenOutreachJournal.messagePrefix) { currentAssistant = nil } // Soven: a proactive check-in starts its own bubble.
+                let nmOrigin = SovenSync.shared.fromDevice(mid: raw.id) // Soven:
+                if let assistant = currentAssistant, assistant.nmFromDevice == nmOrigin { // Soven: was `if let assistant = currentAssistant`
                     // Continuation of an agent loop — append new blocks to
                     // existing assistant message AND extend the source-sort
                     // range so compact-marker resolution can map raw[i] back
@@ -346,14 +346,14 @@ extension AIChatViewModel {
                     let msg = raw.toChatMessage(mediaResolver: resolver, showThinking: showThinking)
                     msg.sourceSortOrder = raw.sortOrder
                     msg.lastSourceSortOrder = raw.sortOrder
-                    msg.nmFromDevice = nmOrigin // nanoMuse: C8 caption
-                    // nanoMuse: a remote reply landing inside this phone's turn (by time) is shown
+                    msg.nmFromDevice = nmOrigin // Soven: C8 caption
+                    // Soven: a remote reply landing inside this phone's turn (by time) is shown
                     // there but does not take the turn over — later local rows and tool results
                     // keep folding into the local assistant message.
-                    if nmOrigin != nil, currentAssistant != nil { // nanoMuse:
-                        loadedUIMessages.append(msg) // nanoMuse:
-                        continue // nanoMuse:
-                    } // nanoMuse:
+                    if nmOrigin != nil, currentAssistant != nil { // Soven:
+                        loadedUIMessages.append(msg) // Soven:
+                        continue // Soven:
+                    } // Soven:
                     currentAssistant = msg
                     loadedUIMessages.append(msg)
                 }
@@ -377,8 +377,8 @@ extension AIChatViewModel {
             }
             msg.sourceSortOrder = raw.sortOrder
             msg.lastSourceSortOrder = raw.sortOrder
-            msg.nmFromDevice = NanoMuseSync.shared.fromDevice(mid: raw.id) // nanoMuse: C8 caption
-            msg.nmRoutine = NanoMuseRoutineWakes.shared.wake(mid: raw.id) // nanoMuse: a row a routine sent
+            msg.nmFromDevice = SovenSync.shared.fromDevice(mid: raw.id) // Soven: C8 caption
+            msg.nmRoutine = SovenRoutineWakes.shared.wake(mid: raw.id) // Soven: a row a routine sent
             loadedUIMessages.append(msg)
         }
 
@@ -883,11 +883,11 @@ extension AIChatViewModel {
             // A cold start after a kill satisfies all four precisely because
             // the process that was processing no longer exists.
             let isUnansweredUserTurn = !allToolResults && !isContinueMessage
-            // nanoMuse: C9 — a line written on another device (it came down through account sync)
+            // Soven: C9 — a line written on another device (it came down through account sync)
             // is never this phone's unfinished turn: no banner, no Resume, nothing re-sent.
-            // Presence says "{device} is working…" under it instead (NanoMusePresence).
-            let nmRemote = lastEntry.dbMessageId.map { NanoMuseSync.shared.fromDevice(mid: $0) != nil } ?? false // nanoMuse:
-            isInterrupted = !nmRemote && (allToolResults || isContinueMessage || isUnansweredUserTurn) // nanoMuse: was `allToolResults || isContinueMessage || isUnansweredUserTurn`
+            // Presence says "{device} is working…" under it instead (SovenPresence).
+            let nmRemote = lastEntry.dbMessageId.map { SovenSync.shared.fromDevice(mid: $0) != nil } ?? false // Soven:
+            isInterrupted = !nmRemote && (allToolResults || isContinueMessage || isUnansweredUserTurn) // Soven: was `allToolResults || isContinueMessage || isUnansweredUserTurn`
         } else if lastEntry.role == .assistant {
             let hasToolUse = lastEntry.parts.contains {
                 if case .toolUse = $0 { return true }; return false
@@ -1356,7 +1356,7 @@ extension AIChatViewModel {
     /// from auto-selection on a fresh install. nil modalityOverride = assume
     /// text (most models don't override, and historically text-output is the
     /// default for chat models).
-    static func isTextOutputModel(_ model: LLMModel) -> Bool { // nanoMuse: shared with tool-free public source reviews.
+    static func isTextOutputModel(_ model: LLMModel) -> Bool { // Soven: shared with tool-free public source reviews.
         guard let modality = model.modalityOverride else { return true }
         if modality.contains(.imageOutput) { return false }
         if modality.contains(.audioOutput) { return false }

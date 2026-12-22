@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from nanomuse.config import Settings
-from nanomuse.goals import GoalStore
-from nanomuse.goals.evaluation import Contract, Criterion, Evidence, observation
-from nanomuse.goals.shadow import GoalShadowLedger, ShadowGoalObserver
+from soven.config import Settings
+from soven.goals import GoalStore
+from soven.goals.evaluation import Contract, Criterion, Evidence, observation
+from soven.goals.shadow import GoalShadowLedger, ShadowGoalObserver
 
 NOW = 20_000
 
@@ -533,7 +533,7 @@ def test_windows_pid_query_preserves_unproven_owners(
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    import nanomuse.goals.shadow as shadow_mod
+    import soven.goals.shadow as shadow_mod
 
     def get_exit_code(handle: int, code_ptr: Any) -> int:
         code_ptr._obj.value = exit_code
@@ -579,7 +579,7 @@ def test_windows_pid_query_uses_pointer_width_handles(monkeypatch: Any) -> None:
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    import nanomuse.goals.shadow as shadow_mod
+    import soven.goals.shadow as shadow_mod
 
     # Real ctypes calls, with a pointer-width return initially interpreted as the
     # default c_int. This catches truncated handles without a Windows-only fixture.
@@ -619,7 +619,7 @@ def test_windows_pid_query_uses_pointer_width_handles(monkeypatch: Any) -> None:
 def test_windows_pid_query_unavailable_preserves_owner(monkeypatch: Any) -> None:
     import ctypes
 
-    import nanomuse.goals.shadow as shadow_mod
+    import soven.goals.shadow as shadow_mod
 
     with monkeypatch.context() as patch:
         patch.setattr(shadow_mod.os, "name", "nt")

@@ -686,12 +686,12 @@ final class BrowserTabPool: ObservableObject {
         action input: BrowserActionInput,
         singleTab: Bool = false
     ) async throws -> BrowserActionResult {
-        // nanoMuse: the chat tool and session-bound shell bridge share the local approval rule.
-        let safetyLevel = NanoMuseSafetyLevel.current
+        // Soven: the chat tool and session-bound shell bridge share the local approval rule.
+        let safetyLevel = SovenSafetyLevel.current
         let approval = safetyLevel.stopsBrowserAction(input.action, allowsNewLocalActions: false)
-            ? NanoMuseSafetyLevel.localActionApproval(sessionId: sessionId) : nil
+            ? SovenSafetyLevel.localActionApproval(sessionId: sessionId) : nil
         if safetyLevel.stopsBrowserAction(input.action, allowsNewLocalActions: approval != nil) {
-            return .error(NanoMuseSafetyLevel.needsPermission)
+            return .error(SovenSafetyLevel.needsPermission)
         }
         let diagId = BrowserResourceMonitor.shared.actionWillStart(
             action: input.action.rawValue,
@@ -699,7 +699,7 @@ final class BrowserTabPool: ObservableObject {
             tabId: input.tabId
         )
         do {
-            let result = try await executeInner(action: input, singleTab: singleTab, localApproval: approval) // nanoMuse: recheck at dispatch
+            let result = try await executeInner(action: input, singleTab: singleTab, localApproval: approval) // Soven: recheck at dispatch
             BrowserResourceMonitor.shared.actionDidFinish(
                 diagId,
                 success: result.success,
@@ -722,7 +722,7 @@ final class BrowserTabPool: ObservableObject {
     private func executeInner(
         action input: BrowserActionInput,
         singleTab: Bool,
-        localApproval: UUID? // nanoMuse:
+        localApproval: UUID? // Soven:
     ) async throws -> BrowserActionResult {
         let poolStart = CFAbsoluteTimeGetCurrent()
         logger.info("[PoolTiming] enter action=\(input.action.rawValue) tab_id=\(input.tabId.map(String.init) ?? "nil") singleTab=\(singleTab)")
@@ -943,10 +943,10 @@ final class BrowserTabPool: ObservableObject {
                 action: input.action.rawValue,
                 url: input.url ?? manager.currentURL
             ) {
-                // nanoMuse: a serial wait must not transfer approval to a later turn.
+                // Soven: a serial wait must not transfer approval to a later turn.
                 if let localApproval,
-                   NanoMuseSafetyLevel.localActionApproval(sessionId: self.sessionId) != localApproval {
-                    return .error(NanoMuseSafetyLevel.needsPermission)
+                   SovenSafetyLevel.localActionApproval(sessionId: self.sessionId) != localApproval {
+                    return .error(SovenSafetyLevel.needsPermission)
                 }
                 return try await manager.execute(action: input)
             }

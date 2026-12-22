@@ -1,6 +1,6 @@
 # 研究
 
-**nanoMuse Team**
+**Soven Team**
 
 如何构建高效的个人智能体，可靠地完成跨应用、跨设备的复杂任务，并持续从经验中学习？
 
@@ -58,13 +58,13 @@ AAAI 2027
 
 ## 基础平台与综述 {#foundation}
 
-### nanoMuse
+### Soven
 
 arXiv 2026
 
 面向手机、电脑和网页的开源个人智能体。
 
-[论文](https://arxiv.org/abs/2610.08699) · [项目](https://nanomuse.cn/) · [代码](https://github.com/nano-muse/nanoMuse)
+[论文](https://arxiv.org/abs/2610.08699) · [项目](https://soven.cn/) · [代码](https://github.com/liwei8883/soven)
 
 ### 手机 GUI 智能体综述 {#phone-gui-agent-survey}
 

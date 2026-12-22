@@ -2,16 +2,16 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { relink } from "./profile-link";
 
-export const PROFILE = "nanomuse";
-export const BUNDLE = "dsh-nanomuse";
+export const PROFILE = "soven";
+export const BUNDLE = "dsh-soven";
 // The initial composition includes Schedule for goals and reminders. Later launches use
 // the saved selection, including optional bundles the person enabled or disabled.
 const DEFAULT_BUNDLES = ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "@deepseek-ai/dsh-experimental-schedule-bundle", BUNDLE];
 
 /**
- * The profile the Host boots: `~/.nanomuse/desktop/profiles/nanomuse`. Three small files the
+ * The profile the Host boots: `~/.soven/desktop/profiles/soven`. Three small files the
  * harness reads (the manifest with the bundle list, the empty root, the person's own patch
- * layer, which dsh writes settings into) and one link: `node_modules/dsh-nanomuse` → the copy
+ * layer, which dsh writes settings into) and one link: `node_modules/dsh-soven` → the copy
  * under resources, which is how the Loader finds a bundle that is not among the harness's own
  * packages. The link is refreshed every start, so moving the app or updating it is enough.
  */
@@ -51,7 +51,7 @@ export function ensureProfile(home: string, dshDir: string, log: (message: strin
   if (!existsSync(join(dir, "cordis.patch.yml"))) {
     writeFileSync(
       join(dir, "cordis.patch.yml"),
-      "# Your patch layer for this dsh profile, applied after every bundle layer:\n# a top-level YAML array of loader patch entries. nanoMuse Desktop and dsh\n# write settings here; you may edit it too.\n[]\n",
+      "# Your patch layer for this dsh profile, applied after every bundle layer:\n# a top-level YAML array of loader patch entries. Soven Desktop and dsh\n# write settings here; you may edit it too.\n[]\n",
     );
   }
   const link = join(dir, "node_modules", BUNDLE);

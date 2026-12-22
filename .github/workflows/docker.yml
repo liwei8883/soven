@@ -1,6 +1,6 @@
 name: Docker image
 
-# Publishes ghcr.io/nano-muse/nanomuse for linux/amd64 and linux/arm64:
+# Publishes ghcr.io/liwei8883/soven for linux/amd64 and linux/arm64:
 #   main            -> :edge
 #   tag vX.Y.Z      -> :X.Y.Z, :X.Y, :latest
 #   tag vX.Y.Z-rc1  -> :X.Y.Z-rc1 only (a pre-release moves neither :X.Y nor :latest)
@@ -43,7 +43,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository_owner }}/nanomuse
+          images: ghcr.io/${{ github.repository_owner }}/soven
           # lower-case is required by GHCR; the owner is nano-muse
           flavor: latest=false
           tags: |
@@ -53,8 +53,8 @@ jobs:
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
           # what the image holds, in pyproject.toml's words (the hands are not in it)
           labels: |
-            org.opencontainers.image.title=nanoMuse
-            org.opencontainers.image.description=nanoMuse, an open-source personal agent for every device you own: the runtime in a container, with the agent, the Sentinel that decides what may run, and the web app. Bring your own model.
+            org.opencontainers.image.title=Soven
+            org.opencontainers.image.description=Soven, an open-source personal agent for every device you own: the runtime in a container, with the agent, the Sentinel that decides what may run, and the web app. Bring your own model.
             org.opencontainers.image.licenses=GPL-3.0-or-later
 
       - name: Build and push
@@ -76,7 +76,7 @@ jobs:
         id: meta_browser
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository_owner }}/nanomuse
+          images: ghcr.io/${{ github.repository_owner }}/soven
           flavor: |
             latest=false
             suffix=-browser
@@ -86,8 +86,8 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
           labels: |
-            org.opencontainers.image.title=nanoMuse (with browser)
-            org.opencontainers.image.description=nanoMuse with Chromium bundled for the browser tool.
+            org.opencontainers.image.title=Soven (with browser)
+            org.opencontainers.image.description=Soven with Chromium bundled for the browser tool.
             org.opencontainers.image.licenses=GPL-3.0-or-later
 
       - name: Build and push (browser)

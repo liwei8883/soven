@@ -13,14 +13,14 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from nanomuse.cli import app as cli_app
-from nanomuse.config import SandboxSettings, Settings, SkillsSettings, load_app_settings
-from nanomuse.llm import MockLLM
-from nanomuse.sandbox import Sandbox
-from nanomuse.schema import Function, LLMResponse, RiskLevel, ToolCall
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.skills import (
+from soven.cli import app as cli_app
+from soven.config import SandboxSettings, Settings, SkillsSettings, load_app_settings
+from soven.llm import MockLLM
+from soven.sandbox import Sandbox
+from soven.schema import Function, LLMResponse, RiskLevel, ToolCall
+from soven.server import create_app
+from soven.server.service import MuseService
+from soven.skills import (
     BUILT_IN,
     BUILTIN_DIR,
     YOURS,
@@ -30,8 +30,8 @@ from nanomuse.skills import (
     raw_skill_url,
     render_skill,
 )
-from nanomuse.skills.library import fetch_skill_text, normalise_channel
-from nanomuse.tools.skills_tool import Skills
+from soven.skills.library import fetch_skill_text, normalise_channel
+from soven.tools.skills_tool import Skills
 
 APPLE_STYLE = """---
 name: expense-report
@@ -159,8 +159,8 @@ def test_shared_skill_creator_copies_are_current() -> None:
     root = Path(__file__).resolve().parents[1]
     source = (BUILTIN_DIR / "skill-creator" / "SKILL.md").read_text(encoding="utf-8")
     for relative in (
-        "harness/dsh-nanomuse/assets/skill-creator.md",
-        "android/src/android/app/src/main/assets/nanomuse/skill-creator.md",
+        "harness/dsh-soven/assets/skill-creator.md",
+        "android/src/android/app/src/main/assets/soven/skill-creator.md",
     ):
         assert (root / relative).read_text(encoding="utf-8") == source
 
@@ -393,10 +393,10 @@ async def test_skills_tool(tmp_path: Path):
 
 # ----------------------------------------------------------------------------- sandbox
 def test_skill_folders_are_readable_in_the_box(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr("nanomuse.sandbox.shutil.which", lambda _name: "/usr/bin/bwrap")
-    monkeypatch.setattr("nanomuse.sandbox.platform.system", lambda: "Linux")
+    monkeypatch.setattr("soven.sandbox.shutil.which", lambda _name: "/usr/bin/bwrap")
+    monkeypatch.setattr("soven.sandbox.platform.system", lambda: "Linux")
     ws = tmp_path / "ws"
-    data = ws / ".nanomuse"  # a data dir inside the workspace: masked …
+    data = ws / ".soven"  # a data dir inside the workspace: masked …
     skills = data / "skills"  # … but the skills under it are bound back, read-only
     skills.mkdir(parents=True)
     box = Sandbox(

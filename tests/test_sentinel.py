@@ -6,15 +6,15 @@ from typing import Any
 
 import pytest
 
-from nanomuse.config import SentinelRule, SentinelSettings
-from nanomuse.schema import Function, RiskLevel, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Decision, Policy, Sentinel, host_allowed
-from nanomuse.sentinel import grants as grants_module
-from nanomuse.sentinel.grants import GrantStore
-from nanomuse.tools.base import BaseTool, CallAssessment
-from nanomuse.tools.shell import programs_of
-from nanomuse.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
-from nanomuse.vault import CredentialVault
+from soven.config import SentinelRule, SentinelSettings
+from soven.schema import Function, RiskLevel, ToolCall, ToolResult
+from soven.sentinel import AuditLog, Decision, Policy, Sentinel, host_allowed
+from soven.sentinel import grants as grants_module
+from soven.sentinel.grants import GrantStore
+from soven.tools.base import BaseTool, CallAssessment
+from soven.tools.shell import programs_of
+from soven.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
+from soven.vault import CredentialVault
 
 
 class Echo(BaseTool):

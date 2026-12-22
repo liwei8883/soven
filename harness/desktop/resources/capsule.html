@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: http://127.0.0.1:* http://localhost:* https://127.0.0.1:* https://localhost:*; connect-src 'none'">
-<title>nanoMuse</title>
+<title>Soven</title>
 <style>
   /* The small always-on-top card at the top of the screen while the hands work — the phone's
      HandsCapsule, sized for a pointer: the agent's face in a ring of three hues breathing with
@@ -66,7 +66,7 @@
     let lastKey = ''
     // {hands: {active, held, step, title, text, face, stop, take} | null,
     //  cards: [{id, kind: 'approval'|'hold', title, text, actions: [{id, label, tone}]}]}
-    window.nanomuseCapsule?.onState((s) => {
+    window.sovenCapsule?.onState((s) => {
       const hands = s.hands && (s.hands.active || s.hands.held) ? s.hands : null
       const cards = Array.isArray(s.cards) ? s.cards : []
       const parts = []
@@ -79,11 +79,11 @@
       // the pill is redrawn only when its words change, so the ring's breathing is not restarted every second
       const key = parts.join('\n')
       if (key !== lastKey) { lastKey = key; root.innerHTML = key }
-      requestAnimationFrame(() => window.nanomuseCapsule?.resize(document.body.scrollHeight))
+      requestAnimationFrame(() => window.sovenCapsule?.resize(document.body.scrollHeight))
     })
     root.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-card]')
-      if (b) window.nanomuseCapsule?.act(b.dataset.card, b.dataset.action)
+      if (b) window.sovenCapsule?.act(b.dataset.card, b.dataset.action)
     })
   </script>
 </body>

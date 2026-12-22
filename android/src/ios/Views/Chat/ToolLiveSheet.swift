@@ -217,9 +217,9 @@ struct FloatingToolBar: View {
     @State private var selectedIdx: Int? = nil
     @State private var expanded = false
     @AppStorage("toolPreviewEnabled") private var toolPreviewEnabled: Bool = true
-    // nanoMuse: in the Muse shell a glyph inside the bar stands in for the thumbnail (NanoMuseToolBar.swift)
-    private var nmShell: Bool { NanoMuseShellPrefs.shell } // nanoMuse:
-    private var showsThumbnail: Bool { toolPreviewEnabled && !nmShell } // nanoMuse:
+    // Soven: in the Muse shell a glyph inside the bar stands in for the thumbnail (SovenToolBar.swift)
+    private var nmShell: Bool { SovenShellPrefs.shell } // Soven:
+    private var showsThumbnail: Bool { toolPreviewEnabled && !nmShell } // Soven:
 
     private var displayedIdx: Int {
         if let idx = selectedIdx, idx < toolBlocks.count { return idx }
@@ -252,11 +252,11 @@ struct FloatingToolBar: View {
                 displayedIdx: displayedIdx,
                 expanded: $expanded,
                 selectedIdx: $selectedIdx,
-                leadingInset: showsThumbnail ? Self.thumbnailWidth + 18 : 0, // nanoMuse: showsThumbnail
-                nmShell: nmShell // nanoMuse:
+                leadingInset: showsThumbnail ? Self.thumbnailWidth + 18 : 0, // Soven: showsThumbnail
+                nmShell: nmShell // Soven:
             )
 
-            if showsThumbnail { // nanoMuse: showsThumbnail
+            if showsThumbnail { // Soven: showsThumbnail
                 ToolPreviewThumbnail(
                     block: displayedBlock,
                     snapshot: displayedSnapshot,
@@ -536,7 +536,7 @@ struct ToolLiveSheet: View {
                 // out to the step pill's trailing column (under the
                 // elapsed-duration "5s" text) so it lives next to where the
                 // user is already scanning timing info.
-                Text("nanoMuse Computer")
+                Text("Soven Computer")
                     .font(.system(size: 15, weight: .semibold))
 
                 Spacer()
@@ -1981,16 +1981,16 @@ struct ToolLiveSheet: View {
 
     private var toolTitle: String {
         switch block.kind {
-        case .shellTool: return "nanoMuse is using Shell"
-        case .fileReadTool: return "nanoMuse is reading File"
-        case .fileWriteTool: return "nanoMuse is using Editor"
-        case .fileEditTool: return "nanoMuse is editing File"
-        case .browserTool: return "nanoMuse is using Browser"
-        case .readImageTool: return "nanoMuse is reading Image"
-        case .memoryTool: return "nanoMuse is using Memory"
-        case .info: return "nanoMuse"
-        case .text: return "nanoMuse"
-        case .thinking: return "nanoMuse"
+        case .shellTool: return "Soven is using Shell"
+        case .fileReadTool: return "Soven is reading File"
+        case .fileWriteTool: return "Soven is using Editor"
+        case .fileEditTool: return "Soven is editing File"
+        case .browserTool: return "Soven is using Browser"
+        case .readImageTool: return "Soven is reading Image"
+        case .memoryTool: return "Soven is using Memory"
+        case .info: return "Soven"
+        case .text: return "Soven"
+        case .thinking: return "Soven"
         }
     }
 
@@ -2413,13 +2413,13 @@ private struct ToolStatusBarSurface: ViewModifier {
     }
 }
 
-// nanoMuse: picks the shell's surface or upstream's, which stays private to this file.
-private struct NanoMuseToolStatusSurface: ViewModifier { // nanoMuse:
-    var nmShell: Bool // nanoMuse:
-    func body(content: Content) -> some View { // nanoMuse:
-        if nmShell { content.modifier(NanoMuseToolBarSurface()) } else { content.modifier(ToolStatusBarSurface()) } // nanoMuse:
-    } // nanoMuse:
-} // nanoMuse:
+// Soven: picks the shell's surface or upstream's, which stays private to this file.
+private struct SovenToolStatusSurface: ViewModifier { // Soven:
+    var nmShell: Bool // Soven:
+    func body(content: Content) -> some View { // Soven:
+        if nmShell { content.modifier(SovenToolBarSurface()) } else { content.modifier(ToolStatusBarSurface()) } // Soven:
+    } // Soven:
+} // Soven:
 
 private struct ToolStatusBar: View {
     @ObservedObject var block: AssistantBlock
@@ -2428,9 +2428,9 @@ private struct ToolStatusBar: View {
     @Binding var expanded: Bool
     @Binding var selectedIdx: Int?
     var leadingInset: CGFloat = 0
-    var nmShell = false // nanoMuse: the Muse shell's bar (NanoMuseToolBar.swift)
+    var nmShell = false // Soven: the Muse shell's bar (SovenToolBar.swift)
 
-    private func openSheet() { // nanoMuse: resign any active keyboard and open the live sheet on the first tap
+    private func openSheet() { // Soven: resign any active keyboard and open the live sheet on the first tap
         UIApplication.shared.sendAction(
             #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
         )
@@ -2439,11 +2439,11 @@ private struct ToolStatusBar: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            // nanoMuse: cover glyph, status icon, title and spacer in one full-height button so
+            // Soven: cover glyph, status icon, title and spacer in one full-height button so
             // tapping anywhere across the bar opens the live sheet on the first try.
             Button(action: openSheet) {
                 HStack(spacing: 2) {
-                    if nmShell { NanoMuseToolGlyph(block: block).padding(.trailing, 4) } // nanoMuse: the kind of step, where the thumbnail stood
+                    if nmShell { SovenToolGlyph(block: block).padding(.trailing, 4) } // Soven: the kind of step, where the thumbnail stood
                     statusIcon
 
                     // [T-step-timestamp v2 aa8b1128] Inline HH:mm:ss prefix removed
@@ -2473,13 +2473,13 @@ private struct ToolStatusBar: View {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(displayedIdx > 0 ? ChatColors.primaryText : ChatColors.tertiaryText)
-                            .frame(width: 26, height: 38) // nanoMuse: full bar-height hit target
+                            .frame(width: 26, height: 38) // Soven: full bar-height hit target
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(displayedIdx <= 0)
 
-                    Button(action: openSheet) { // nanoMuse: tapping the step counter also opens the live sheet
+                    Button(action: openSheet) { // Soven: tapping the step counter also opens the live sheet
                         Text("\(displayedIdx + 1)/\(toolBlocks.count)")
                             .font(.system(size: 11, weight: .medium, design: .monospaced))
                             .foregroundStyle(ChatColors.secondaryText)
@@ -2495,7 +2495,7 @@ private struct ToolStatusBar: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(displayedIdx < toolBlocks.count - 1 ? ChatColors.primaryText : ChatColors.tertiaryText)
-                            .frame(width: 26, height: 38) // nanoMuse: full bar-height hit target
+                            .frame(width: 26, height: 38) // Soven: full bar-height hit target
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -2507,7 +2507,7 @@ private struct ToolStatusBar: View {
         .padding(.trailing, 12)
         .frame(minHeight: 38)
         .frame(maxWidth: .infinity)
-        .modifier(NanoMuseToolStatusSurface(nmShell: nmShell)) // nanoMuse: the composer's fill in the shell, upstream's surface otherwise
+        .modifier(SovenToolStatusSurface(nmShell: nmShell)) // Soven: the composer's fill in the shell, upstream's surface otherwise
     }
 
     @ViewBuilder

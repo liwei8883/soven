@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.config import Settings
-from nanomuse.evaluation.gui import RecordedLLM, load_cases, reference_llm, run_case, summarize
-from nanomuse.llm import MockLLM
-from nanomuse.schema import LLMResponse, Message
+from soven.config import Settings
+from soven.evaluation.gui import RecordedLLM, load_cases, reference_llm, run_case, summarize
+from soven.llm import MockLLM
+from soven.schema import LLMResponse, Message
 
 CASES = load_cases(Path(__file__).parent / "fixtures/gui_regression/cases.v1.json")
 

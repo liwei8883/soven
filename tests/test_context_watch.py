@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.llm import MockLLM
-from nanomuse.schema import LLMResponse
-from nanomuse.server import context_review, context_sources
-from nanomuse.server.context_sources import ContextSample
-from nanomuse.server.service import MuseService
+from soven.llm import MockLLM
+from soven.schema import LLMResponse
+from soven.server import context_review, context_sources
+from soven.server.context_sources import ContextSample
+from soven.server.service import MuseService
 
 
 def choice(reason, *quotes):
@@ -217,9 +217,9 @@ def test_disagreeing_cloud_and_synced_account_has_no_access(settings, monkeypatc
 
 
 async def test_each_calendar_establishes_its_own_silent_baseline(settings):
-    from nanomuse.calendar import FeedState
-    from nanomuse.calendar.ics import Event
-    from nanomuse.config import CalendarFeedSettings
+    from soven.calendar import FeedState
+    from soven.calendar.ics import Event
+    from soven.config import CalendarFeedSettings
 
     now = datetime.now().astimezone().replace(hour=12)
     svc = MuseService(settings, llm=MockLLM())

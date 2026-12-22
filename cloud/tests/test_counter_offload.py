@@ -11,12 +11,12 @@ import anyio
 import httpx
 import pytest
 
-from nanomuse_cloud import client as client_info
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from soven_cloud import client as client_info
+from soven_cloud.api import create_app
+from soven_cloud.config import Settings
+from soven_cloud.db import Database
+from soven_cloud.senders import LogSender
+from soven_cloud.service import Cloud
 
 
 @pytest.fixture

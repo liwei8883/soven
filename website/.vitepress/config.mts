@@ -1,20 +1,20 @@
-// The nanoMuse docs site: VitePress over ../docs. Nothing is copied — the pages under
+// The Soven docs site: VitePress over ../docs. Nothing is copied — the pages under
 // docs/ are the source, and this file only says how they are arranged and where the
 // links that leave docs/ go.
 //
 //   npm run docs:dev      # http://127.0.0.1:5173/<base>
 //   npm run docs:build    # .vitepress/dist, also the dead-link check
-//   DOCS_BASE=/docs/ npm run docs:build   # for nanomuse.cn/docs/
+//   DOCS_BASE=/docs/ npm run docs:build   # for soven.cn/docs/
 //
-// DOCS_BASE defaults to /nanoMuse/docs/ — the project pages at nano-muse.github.io keep
-// site/index.html (the redirect to nanomuse.cn) and site/legacy.html at the root, and the
+// DOCS_BASE defaults to /Soven/docs/ — the project pages at nano-muse.github.io keep
+// site/index.html (the redirect to soven.cn) and site/legacy.html at the root, and the
 // docs sit beside them under /docs/.
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
-const REPO = 'https://github.com/nano-muse/nanoMuse'
-const base = process.env.DOCS_BASE ?? '/nanoMuse/docs/'
+const REPO = 'https://github.com/liwei8883/soven'
+const base = process.env.DOCS_BASE ?? '/Soven/docs/'
 
 // Directories under docs/ that are not pages of the site: task briefs and traces are
 // working notes, the archive is the Python line's record, the release notes and the
@@ -28,10 +28,10 @@ const notPages = ['release-notes-template.md', 'launch-checklist.md', 'calls.md'
 // with the same file names. A page link (`android.md`) stays inside the reader's language;
 // everything else — images, the archive, the repository — is shared and lives one level up
 // from docs/zh/, which is why the Chinese pages write `../screenshots/x.png` and
-// `../../nanomuse/config.py`.
+// `../../soven/config.py`.
 const localeDirs = ['zh/']
 
-/** `../nanomuse/config.py` from docs/cloud.md → a GitHub URL; a docs page stays a docs link. */
+/** `../soven/config.py` from docs/cloud.md → a GitHub URL; a docs page stays a docs link. */
 function githubFor(href: string, fromPage: string): string | undefined {
   if (/^([a-z]+:|\/\/|#)/i.test(href)) return undefined // absolute, mailto:, anchors
   const [path, rest = ''] = href.split(/(?=[#?])/, 2)
@@ -101,11 +101,11 @@ const useIt: DefaultTheme.SidebarItem[] = [
 ]
 
 const runIt: DefaultTheme.SidebarItem[] = [
-  { text: 'Run nanoMuse yourself', link: '/self-hosting' },
+  { text: 'Run Soven yourself', link: '/self-hosting' },
   { text: 'The runtime in Docker', link: '/deployment' },
   { text: 'Configuration', link: '/configuration' },
   { text: 'Task budgets', link: '/runtime-budgets' },
-  { text: 'nanoMuse Cloud, the relay', link: '/cloud' },
+  { text: 'Soven Cloud, the relay', link: '/cloud' },
 ]
 
 const understandIt: DefaultTheme.SidebarItem[] = [
@@ -115,7 +115,7 @@ const understandIt: DefaultTheme.SidebarItem[] = [
   { text: 'What stays on a phone, and whose it is', link: '/sync' },
   { text: 'The hub', link: '/hub' },
   { text: 'Design: how it looks, and why', link: '/design' },
-  { text: 'nanoMuse on DeepSeek Harness', link: '/harness' },
+  { text: 'Soven on DeepSeek Harness', link: '/harness' },
   { text: 'The phone’s own capabilities', link: '/device' },
   { text: 'The app, as designed', link: '/app' },
   { text: 'The local runtime on the phone', link: '/local-runtime' },
@@ -165,11 +165,11 @@ const zhUseIt: DefaultTheme.SidebarItem[] = [
 ]
 
 const zhRunIt: DefaultTheme.SidebarItem[] = [
-  { text: '自己运行 nanoMuse', link: '/zh/self-hosting' },
+  { text: '自己运行 Soven', link: '/zh/self-hosting' },
   { text: '用 Docker 部署运行时', link: '/zh/deployment' },
   { text: '配置', link: '/zh/configuration' },
   { text: '任务预算', link: '/zh/runtime-budgets' },
-  { text: 'nanoMuse Cloud：中继', link: '/zh/cloud' },
+  { text: 'Soven Cloud：中继', link: '/zh/cloud' },
 ]
 
 const zhUnderstandIt: DefaultTheme.SidebarItem[] = [
@@ -200,7 +200,7 @@ const zhContribute: DefaultTheme.SidebarItem[] = [
 ]
 
 export default defineConfig({
-  title: 'nanoMuse',
+  title: 'Soven',
   description: 'An open-source personal agent for every device you own.',
   lang: 'en',
   base,
@@ -216,11 +216,11 @@ export default defineConfig({
       label: 'English',
       lang: 'en',
       themeConfig: {
-        siteTitle: 'nanoMuse docs',
+        siteTitle: 'Soven docs',
         // Home and Try it are the project site and the demo, the same two the homepage's bar has.
         nav: [
-          { text: 'Home', link: 'https://nanomuse.cn/' },
-          { text: 'Try it', link: 'https://demo.nanomuse.dev/' },
+          { text: 'Home', link: 'https://soven.cn/' },
+          { text: 'Try it', link: 'https://demo.soven.dev/' },
           { text: 'Get started', link: '/android' },
           { text: 'Run it yourself', link: '/self-hosting' },
           { text: 'Research', link: '/research' },
@@ -236,8 +236,8 @@ export default defineConfig({
         outline: { level: [2, 3], label: 'On this page' },
         editLink: { pattern: `${REPO}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
         footer: {
-          message: 'GPL-3.0-or-later. nanoMuse is an independent community project, not affiliated with Meta.',
-          copyright: 'The nanoMuse contributors',
+          message: 'GPL-3.0-or-later. Soven is an independent community project, not affiliated with Meta.',
+          copyright: 'The Soven contributors',
         },
         langMenuLabel: 'Change language',
       },
@@ -246,13 +246,13 @@ export default defineConfig({
       label: '简体中文',
       lang: 'zh-Hans',
       link: '/zh/',
-      title: 'nanoMuse',
+      title: 'Soven',
       description: '开源的个人智能体，面向你的每一台设备。',
       themeConfig: {
-        siteTitle: 'nanoMuse 文档',
+        siteTitle: 'Soven 文档',
         nav: [
-          { text: '首页', link: 'https://nanomuse.cn/' },
-          { text: '试一试', link: 'https://demo.nanomuse.dev/' },
+          { text: '首页', link: 'https://soven.cn/' },
+          { text: '试一试', link: 'https://demo.soven.dev/' },
           { text: '上手', link: '/zh/android' },
           { text: '自己部署', link: '/zh/self-hosting' },
           { text: '研究', link: '/zh/research' },
@@ -284,8 +284,8 @@ export default defineConfig({
           code: '404',
         },
         footer: {
-          message: 'GPL-3.0-or-later。nanoMuse 是独立的社区项目，与 Meta 无关。',
-          copyright: 'nanoMuse 贡献者',
+          message: 'GPL-3.0-or-later。Soven 是独立的社区项目，与 Meta 无关。',
+          copyright: 'Soven 贡献者',
         },
       },
     },
@@ -298,7 +298,7 @@ export default defineConfig({
     resolve: { alias: [{ find: /^vue(\/.*)?$/, replacement: `${fileURLToPath(new URL('../node_modules/vue', import.meta.url))}$1` }] },
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}nanomuse-icon.svg` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}soven-icon.svg` }],
   ],
   // Internal links are checked at build time. The link_open rule below turns every link that
   // leaves docs/ into a GitHub URL, so nothing should remain here; add a pattern only for a
@@ -346,7 +346,7 @@ export default defineConfig({
   // What both languages share. GitHub is not in socialLinks: the nav shows it with the
   // star count instead (theme/GitHubStars.vue, the `nav-bar-content-after` slot).
   themeConfig: {
-    logo: '/nanomuse-icon.svg',
+    logo: '/soven-icon.svg',
     socialLinks: [
       { icon: 'discord', link: 'https://discord.gg/bkTySmm28X' },
     ],

@@ -7,7 +7,7 @@ import UserNotifications
 /// The agent continues running in the background — use Get Session Status to poll for completion.
 struct SendPromptIntent: AppIntent {
     static var title: LocalizedStringResource = "Send Prompt"
-    static var description = IntentDescription("Sends a prompt to the nanoMuse AI agent. Returns session info immediately while the task runs in the background.")
+    static var description = IntentDescription("Sends a prompt to the Soven AI agent. Returns session info immediately while the task runs in the background.")
     static var openAppWhenRun = false
 
     // [T-shortcuts-automation-no-prompt-field] `requestValueDialog` alone marks
@@ -19,7 +19,7 @@ struct SendPromptIntent: AppIntent {
     // makes the text field appear. `inputConnectionBehavior` additionally lets
     // the field accept the previous action's output as a variable.
     @Parameter(title: "Prompt",
-               requestValueDialog: "What would you like to ask nanoMuse?",
+               requestValueDialog: "What would you like to ask Soven?",
                inputConnectionBehavior: .connectToPreviousIntentResult)
     var prompt: String
 
@@ -178,7 +178,7 @@ struct SendPromptIntent: AppIntent {
             let promptPreview = String(prompt.prefix(50))
             ShortcutNotification.post(
                 id: "shortcut-start-\(sid)",
-                title: AppLocalized("nanoMuse Task Started"),
+                title: AppLocalized("Soven Task Started"),
                 body: "\(modelName): \(promptPreview)\(prompt.count > 50 ? "…" : "")",
                 sessionId: sid
             )
@@ -200,7 +200,7 @@ struct SendPromptIntent: AppIntent {
             if sendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-done-\(sid)",
-                    title: AppLocalized("nanoMuse Task Completed"),
+                    title: AppLocalized("Soven Task Completed"),
                     body: "\(modelName): \(String(responseText.prefix(200)))",
                     sessionId: sid
                 )
@@ -235,7 +235,7 @@ struct SendPromptIntent: AppIntent {
             if capturedSendCompletionNotification {
                 ShortcutNotification.post(
                     id: "shortcut-done-\(capturedSid)",
-                    title: AppLocalized("nanoMuse Task Completed"),
+                    title: AppLocalized("Soven Task Completed"),
                     body: "\(capturedModelName): \(summary)",
                     sessionId: capturedSid
                 )
@@ -265,7 +265,7 @@ struct SendPromptIntent: AppIntent {
     // the "Show More" section — `\.$files` first so the attachment slot is the
     // first thing surfaced when chaining from a previous action.
     static var parameterSummary: some ParameterSummary {
-        Summary("Send \(\.$prompt) to nanoMuse") {
+        Summary("Send \(\.$prompt) to Soven") {
             \.$files
             \.$session
             \.$model
@@ -439,13 +439,13 @@ final class ShortcutNotificationDelegate: NSObject, UNUserNotificationCenterDele
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
-        // nanoMuse: account-bound deadline reminders open the Feed after the app unlocks.
-        if response.notification.request.identifier == NanoMuseChatOutreach.notificationID, // nanoMuse: recheck the destination after unlock.
+        // Soven: account-bound deadline reminders open the Feed after the app unlocks.
+        if response.notification.request.identifier == SovenChatOutreach.notificationID, // Soven: recheck the destination after unlock.
            let info = userInfo as? [String: String] {
-            DispatchQueue.main.async { NanoMuseChatOutreach.shared.tapped(info) }
-        } else if response.notification.request.identifier == NanoMuseDeadlineNotifications.identifier,
+            DispatchQueue.main.async { SovenChatOutreach.shared.tapped(info) }
+        } else if response.notification.request.identifier == SovenDeadlineNotifications.identifier,
            let info = userInfo as? [String: String] {
-            DispatchQueue.main.async { NanoMuseDeadlineNotifications.shared.tapped(info) }
+            DispatchQueue.main.async { SovenDeadlineNotifications.shared.tapped(info) }
         } else if let sessionId = userInfo["sessionId"] as? String {
             DispatchQueue.main.async {
                 // Buffer first (cold-launch consumer), then post (warm-path
@@ -467,9 +467,9 @@ final class ShortcutNotificationDelegate: NSObject, UNUserNotificationCenterDele
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        // nanoMuse: a deadline already has a live Feed card while the app is on screen.
-        if notification.request.identifier == NanoMuseDeadlineNotifications.identifier {
-            DispatchQueue.main.async { NanoMuseDeadlineNotifications.shared.refresh() }
+        // Soven: a deadline already has a live Feed card while the app is on screen.
+        if notification.request.identifier == SovenDeadlineNotifications.identifier {
+            DispatchQueue.main.async { SovenDeadlineNotifications.shared.refresh() }
             completionHandler([])
         } else {
             completionHandler([.banner, .sound])

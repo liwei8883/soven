@@ -1,4 +1,4 @@
-// nanoMuse landing page: language toggle + the live phone mock in the hero.
+// Soven landing page: language toggle + the live phone mock in the hero.
 (function () {
   "use strict";
 
@@ -7,15 +7,15 @@
   function setLang(lang) {
     html.lang = lang;
     try {
-      localStorage.setItem("nanomuse-site-lang", lang);
+      localStorage.setItem("soven-site-lang", lang);
     } catch (e) {
       /* private mode */
     }
-    document.title = lang === "zh-CN" ? "nanoMuse — 开源的个人 AI 智能体" : "nanoMuse — an open-source personal AI agent";
+    document.title = lang === "zh-CN" ? "Soven — 开源的个人 AI 智能体" : "Soven — an open-source personal AI agent";
   }
   var saved = null;
   try {
-    saved = localStorage.getItem("nanomuse-site-lang");
+    saved = localStorage.getItem("soven-site-lang");
   } catch (e) {
     /* ignore */
   }
@@ -28,7 +28,7 @@
   });
 
   // ---- mascot ---------------------------------------------------------------------
-  var MASCOT = window.NANOMUSE_MASCOT || {};
+  var MASCOT = window.SOVEN_MASCOT || {};
   function panda(el, mood) {
     if (!el || el.dataset.current === mood) return;
     el.dataset.current = mood;

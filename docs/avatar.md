@@ -3,7 +3,7 @@
 The agent's face is the bundled dragon until you ask for another; inspiration cards do
 not change that default. On the phone since
 0.1.20 and, from 0.1.23, on the web app and the desktop through the runtime
-(`nanomuse/avatar/studio.py`), the studio draws one from a description, in the chat:
+(`soven/avatar/studio.py`), the studio draws one from a description, in the chat:
 
 1. **Ask.** In the chat: 「换个形象：一只戴圆眼镜的橘猫」, "new avatar: a robot owl",
    "change your avatar to a small fox with a scarf". Or on the studio screen (the pen on
@@ -11,7 +11,7 @@ not change that default. On the phone since
    phone's page: the face at the top with what it is, a description, the seven style chips,
    *Draw four*, and the rest of this list without a card in the chat (the progress comes over
    the socket as `{"kind": "studio", "current"}`). The agent is not run for it.
-2. **Your image provider.** On version 1.0.10, select a provider of your own under *Models* to draw and pose an avatar. [Hosted text-to-image](https://cloud.nanomuse.cn/app/?image=generate) draws individual pictures from a description. The four pose edits require a provider that can edit a reference image. The studio keeps the
+2. **Your image provider.** On version 1.0.10, select a provider of your own under *Models* to draw and pose an avatar. [Hosted text-to-image](https://cloud.soven.cn/app/?image=generate) draws individual pictures from a description. The four pose edits require a provider that can edit a reference image. The studio keeps the
    generated files on your device and uses the provider you selected.
    Four illustrated inspiration cards sit above the description on Android, iPhone, web
    and desktop. Tapping one fills its description and style; it does not replace the face
@@ -74,7 +74,7 @@ use them), `POST /api/avatar/moods` draws the poses and clips of the worn face a
 of finished sessions are cleared after a day; faces stay in the workspace as long as the
 profile, or you, want them.
 
-With a nanoMuse Cloud account the face follows you to every device ([docs/cloud.md](cloud.md)):
+With a Soven Cloud account the face follows you to every device ([docs/cloud.md](cloud.md)):
 the stills go to the relay once, the other devices wear them from `avatar/sync-<hash>/`
 with the description and style in their `face.json`, and a device keeps the face it drew,
 clips and all, when the account's pictures are the ones it already wears.
@@ -100,18 +100,18 @@ desktop where the system has the decoder, and its preview refuses a clip it cann
 takes H.264 only today). A longer or larger clip, or another format, is refused with a sentence
 that states the limits; nothing is trimmed or re-encoded, and the sound is never played.
 
-The clip stays on the device that chose it. It is not uploaded to nanoMuse Cloud and does not
+The clip stays on the device that chose it. It is not uploaded to Soven Cloud and does not
 sync to your other devices, unlike the stills of a studio face; each device chooses its own.
-On Android it lives under `minis-global/nanomuse/avatar/own-clip.mp4` with its first frame
+On Android it lives under `minis-global/soven/avatar/own-clip.mp4` with its first frame
 beside it as `own-clip.png`, filed with the signed-in account's other files; on iOS under the
-app's `Application Support/nanomuse/avatar/own-clip.mp4`; on the desktop under
-`$DSH_HOME/nanomuse/avatar/own-clip.mp4`. It survives a new studio face and a reset to the
+app's `Application Support/soven/avatar/own-clip.mp4`; on the desktop under
+`$DSH_HOME/soven/avatar/own-clip.mp4`. It survives a new studio face and a reset to the
 built-in one.
 
 On Android that folder is inside the app's own storage, which no file manager or shell can
 open, so the workbench's menu has *Save to gallery*: it copies the base picture, the mood stills,
 the four candidates of the last generation, the animated moods and your own clips to
-`Pictures/nanoMuse/avatar` and `Movies/nanoMuse/avatar`, each batch named by the minute it
+`Pictures/Soven/avatar` and `Movies/Soven/avatar`, each batch named by the minute it
 was saved, and says how many pictures and clips landed. Nothing goes anywhere but the gallery
 of the same phone; it is the way to keep a face or a clip before clearing the app's data or
-moving to a new phone. ([#664](https://github.com/nano-muse/nanoMuse/issues/664))
+moving to a new phone. ([#664](https://github.com/liwei8883/soven/issues/664))

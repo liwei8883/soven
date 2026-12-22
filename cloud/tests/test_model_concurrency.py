@@ -7,11 +7,11 @@ import httpx
 import pytest
 from test_cloud import APP_UA, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import PREVIOUS_CLOUD_MODEL, QIANFAN_BASE, QIANFAN_CHAT, QIANFAN_GUI, Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from soven_cloud.api import create_app
+from soven_cloud.config import PREVIOUS_CLOUD_MODEL, QIANFAN_BASE, QIANFAN_CHAT, QIANFAN_GUI, Settings
+from soven_cloud.db import Database
+from soven_cloud.senders import LogSender
+from soven_cloud.service import Cloud
 
 
 @pytest.mark.parametrize(
@@ -85,7 +85,7 @@ async def test_stream_and_nonstream_use_the_final_models_gate(monkeypatch, split
         auth = {"Authorization": f"Bearer {signed['api_key']}"}
 
         async def submit(label, model, stream=False, hands=False):
-            headers = {**auth, "X-NanoMuse-Trajectory": "old-screen-run"} if hands else auth
+            headers = {**auth, "X-Soven-Trajectory": "old-screen-run"} if hands else auth
             return await client.post(
                 "/v1/chat/completions",
                 headers=headers,

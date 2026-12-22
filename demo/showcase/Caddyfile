@@ -1,8 +1,8 @@
 # The showcase's front door. Two names:
 #
-#   SITE_HOST         the page around the phone (/, with MobileGym + the nanoMuse app at
-#                     /phone.html), plus /api/demo/*, /api/trial* and /llm/trial/*; nanoMuse
-#                     Web's /web/ and /api/web/* are the project site's (mirror/nanomuse.cn.caddy)
+#   SITE_HOST         the page around the phone (/, with MobileGym + the Soven app at
+#                     /phone.html), plus /api/demo/*, /api/trial* and /llm/trial/*; Soven
+#                     Web's /web/ and /api/web/* are the project site's (mirror/soven.cn.caddy)
 #   *.SESSION_DOMAIN  one hostname per visitor session, everything relayed to the gateway
 #
 # Certificates come from Let's Encrypt through Cloudflare's DNS API for both names: the wildcard
@@ -44,7 +44,7 @@
 		# and the project's pages that embed the showcase, the same list as EMBEDDERS in
 		# site/page/page.js; any other site gets a blank frame, and a click-jacked sign-in
 		# with it. Scripts and styles are not restricted here: the page's own script is inline.
-		Content-Security-Policy "frame-ancestors 'self' https://nanomuse.cn https://www.nanomuse.cn https://nano-muse.github.io"
+		Content-Security-Policy "frame-ancestors 'self' https://soven.cn https://www.soven.cn https://nano-muse.github.io"
 		-Server
 	}
 
@@ -89,7 +89,7 @@
 		# pages that embed the site: every ancestor must be in the list. Added (+) rather than
 		# set, so a policy the runtime puts on a file of its own (a sandbox on a page the agent
 		# wrote) stays beside it; a browser enforces both. ? leaves a header the runtime set.
-		+Content-Security-Policy "frame-ancestors 'self' https://{$SITE_HOST} https://nanomuse.cn https://www.nanomuse.cn https://nano-muse.github.io"
+		+Content-Security-Policy "frame-ancestors 'self' https://{$SITE_HOST} https://soven.cn https://www.soven.cn https://nano-muse.github.io"
 		?X-Content-Type-Options nosniff
 		?Referrer-Policy strict-origin-when-cross-origin
 		-Server
@@ -100,7 +100,7 @@
 	reverse_proxy gateway:8000
 }
 
-# Other sites on the same box — the project site's mirror at nanomuse.cn, for one (see mirror/).
+# Other sites on the same box — the project site's mirror at soven.cn, for one (see mirror/).
 # One file per site in sites.d/, which git ignores; what they serve lives under /srv/www
 # (WWW_ROOT in docker-compose.yml). An empty sites.d/ is fine: a glob that matches nothing is
 # a warning, not an error.

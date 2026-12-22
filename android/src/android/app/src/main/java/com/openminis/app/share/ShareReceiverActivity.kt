@@ -1,7 +1,7 @@
 package com.openminis.app.share
 
-// nanoMuse: shares use the same access gate as the main Activity.
-import io.github.nanomuse.ui.guard.secureSetContent
+// Soven: shares use the same access gate as the main Activity.
+import io.github.soven.ui.guard.secureSetContent
 import androidx.compose.runtime.LaunchedEffect
 import android.content.Intent
 import android.net.Uri
@@ -47,7 +47,7 @@ class ShareReceiverActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // nanoMuse: provider import prompts and shared content wait for authentication.
+        // Soven: provider import prompts and shared content wait for authentication.
         secureSetContent { LaunchedEffect(Unit) { receiveUnlocked() } }
     }
 
@@ -192,8 +192,8 @@ class ShareReceiverActivity : ComponentActivity() {
                     finishWithAttachmentFlow(items)
                 }
                 .show().also { dialog ->
-                    // nanoMuse: this native import window must disappear when access expires.
-                    io.github.nanomuse.guard.NativeAccess.protect(this, dialog)
+                    // Soven: this native import window must disappear when access expires.
+                    io.github.soven.guard.NativeAccess.protect(this, dialog)
                 }
             true
         } catch (t: Throwable) {
@@ -204,8 +204,8 @@ class ShareReceiverActivity : ComponentActivity() {
 
     /** Run the existing provider-import logic and toast the outcome. */
     private fun importProviderJson(json: String) {
-        // nanoMuse: recheck at the mutation boundary if a tap races with access revocation.
-        if (io.github.nanomuse.guard.AppAccess.locked.value) return
+        // Soven: recheck at the mutation boundary if a tap races with access revocation.
+        if (io.github.soven.guard.AppAccess.locked.value) return
         // [T-android-share-launch-crash] `providerRepositoryOrNull`, not the raw
         // lateinit: a share can arrive in a safe-mode process where the
         // repositories were never assigned, and reading the lateinit there

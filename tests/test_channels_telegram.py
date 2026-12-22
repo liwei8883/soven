@@ -10,8 +10,8 @@ from typing import Any
 import httpx
 import pytest
 
-from nanomuse.channels.base import InboundMessage
-from nanomuse.channels.telegram import TelegramChannel, TelegramError, _chunks
+from soven.channels.base import InboundMessage
+from soven.channels.telegram import TelegramChannel, TelegramError, _chunks
 
 
 class Bus:

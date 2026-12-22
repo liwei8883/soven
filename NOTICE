@@ -1,5 +1,5 @@
-nanoMuse
-Copyright (C) 2026 nanoMuse contributors
+Soven
+Copyright (C) 2026 Soven contributors
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU General Public License as published by the
@@ -13,36 +13,46 @@ Public License in the file LICENSE for more details.
 
 --------------------------------------------------------------------------
 
+Soven is derived from nanoMuse (https://github.com/nano-muse/nanoMuse),
+Copyright (C) 2026 nanoMuse contributors, released under the GNU General
+Public License version 3 or later. It has been forked and modified by the
+Soven contributors since 2026-12-22. Soven is an independent project and
+is not affiliated with or endorsed by the nanoMuse authors or Meta
+Platforms, Inc. The complete corresponding source of every Soven release
+is available at https://github.com/liwei8883/soven together with the
+submodule android/deps/proot (https://github.com/nano-muse/proot).
+
+Original upstream notices preserved below:
+
+--------------------------------------------------------------------------
+
 The Android application in android/ is based on OpenMinis 1.13
 (https://github.com/OpenMinis/OpenMinis, tag 1.13, commit 4ef2900),
 Copyright (C) the OpenMinis authors, released under the GNU General
 Public License version 3. It has been modified by the nanoMuse
-contributors since 2026-09-24. The imported tree is in this repository's
-history unchanged (commit "Import OpenMinis 1.13 as android/"); every
-change since is in `git log -- android/`, and edits inside upstream files
-are marked with a `// nanoMuse:` comment.
+contributors since 2026-09-24 and by the Soven contributors since
+2026-12-22. The imported tree is in this repository's history unchanged
+(commit "Import OpenMinis 1.13 as android/"); every change since is in
+`git log -- android/`.
 
-OpenMinis is a trademark of its authors; nanoMuse does not use the
-OpenMinis name or logo for its own application. The complete corresponding
-source of every nanoMuse release is the tagged commit on
-https://github.com/nano-muse/nanoMuse together with the submodule
-android/deps/proot (https://github.com/nano-muse/proot).
+OpenMinis is a trademark of its authors; neither nanoMuse nor Soven uses
+the OpenMinis name or logo for its own application.
 
 The Android wireless-debugging pairing and background-screen run UI
 adapt parts of Mika, Copyright 2026 wangzan101, under the Apache
 License, Version 2.0.
 The source and APK include that licence and notice in
-android/src/android/app/src/main/assets/nanomuse/licenses/Mika.txt.
+android/src/android/app/src/main/assets/soven/licenses/Mika.txt.
 
 Other components and their licences: THIRD_PARTY_NOTICES.md.
 
 The coding timeline's apply_patch reader is adapted from Remodex,
 Copyright 2025-2026 Emanuele Di Pietro, Apache License 2.0.
-nanoMuse modifications: provider-neutral records, bounded details,
+Upstream modifications: provider-neutral records, bounded details,
 stable item identities and unknown counts when the source lacks them.
 The original licence is in THIRD_PARTY_NOTICES.md, under "Apache License 2.0 (Remodex)".
 No Remodex relay or app-server transport is included.
 
-nanoMuse is not affiliated with, endorsed by, or derived from Meta
-Platforms, Inc. or its Muse product. "Muse" is a trademark of Meta
-Platforms, Inc.
+Neither nanoMuse nor Soven is affiliated with, endorsed by, or derived
+from Meta Platforms, Inc. or its Muse product. "Muse" is a trademark of
+Meta Platforms, Inc.

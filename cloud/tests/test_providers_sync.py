@@ -8,11 +8,11 @@ from test_cloud import sign_up
 from test_hub import connect, hello
 from test_hub import sign_up as ws_sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from soven_cloud.api import create_app
+from soven_cloud.config import Settings
+from soven_cloud.db import Database
+from soven_cloud.senders import LogSender
+from soven_cloud.service import Cloud
 
 
 async def _signed_in(client, sender, phone="13800138000", device="phone-a") -> str:
@@ -78,7 +78,7 @@ async def test_provider_sync_encrypts_at_rest_round_trips_and_tombstones():
 
     # Incremental pull after rev 1 returns nothing; deleting emits tombstone and clears ciphertext.
     assert (await client.get("/v1/me/providers?since_rev=1", headers=auth(key))).json()["providers"] == []
-    d = await client.delete("/v1/me/providers/bailian", headers={**auth(key), "X-Nanomuse-Device": "phone-a"})
+    d = await client.delete("/v1/me/providers/bailian", headers={**auth(key), "X-Soven-Device": "phone-a"})
     assert d.status_code == 200 and d.json()["deleted"] is True and d.json()["rev"] == 2
     with cloud.db.tx() as c:
         row = c.execute("SELECT payload_enc, deleted FROM account_providers WHERE provider_id='bailian'").fetchone()

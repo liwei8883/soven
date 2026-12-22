@@ -7,11 +7,11 @@ from typing import Any, ClassVar
 
 import pytest
 
-from nanomuse.config import SentinelRule, SentinelSettings
-from nanomuse.schema import Function, RiskLevel, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.base import BaseTool, CallAssessment
-from nanomuse.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
+from soven.config import SentinelRule, SentinelSettings
+from soven.schema import Function, RiskLevel, ToolCall, ToolResult
+from soven.sentinel import AuditLog, Sentinel
+from soven.tools.base import BaseTool, CallAssessment
+from soven.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
 
 
 class RecordingUI(HeadlessUI):

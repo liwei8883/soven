@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.hub import actions
+from soven.hub import actions
 
 
 def test_a_cut_directory_listing_says_it_was_cut(tmp_path: Path) -> None:

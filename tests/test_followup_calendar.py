@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.calendar import CalendarFeeds, FeedState, expand, parse_ics
-from nanomuse.calendar.ics import Event, Occurrence
-from nanomuse.config import CalendarFeedSettings, CalendarSettings
-from nanomuse.server import followups
+from soven.calendar import CalendarFeeds, FeedState, expand, parse_ics
+from soven.calendar.ics import Event, Occurrence
+from soven.config import CalendarFeedSettings, CalendarSettings
+from soven.server import followups
 
 NOW = datetime(2026, 11, 23, 9, tzinfo=UTC)
 
@@ -100,7 +100,7 @@ async def test_disk_cache_reuse_replacements_errors_and_expiry(
     settings = CalendarSettings(
         enabled=True, feeds=[CalendarFeedSettings(name="Work", url=str(path))]
     )
-    monkeypatch.setattr("nanomuse.calendar.feeds.time.time", lambda: NOW.timestamp())
+    monkeypatch.setattr("soven.calendar.feeds.time.time", lambda: NOW.timestamp())
     await CalendarFeeds(settings, cache_file=cache, tz=UTC).refresh()
     cal = CalendarFeeds(settings, cache_file=cache, tz=UTC)
     calls = 0

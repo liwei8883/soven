@@ -8,11 +8,11 @@ from test_cloud import sign_up
 from test_hub import connect, hello
 from test_hub import sign_up as ws_sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from soven_cloud.api import create_app
+from soven_cloud.config import Settings
+from soven_cloud.db import Database
+from soven_cloud.senders import LogSender
+from soven_cloud.service import Cloud
 
 
 async def signed_in(client, sender, identifier="13800138088", device="mac") -> str:

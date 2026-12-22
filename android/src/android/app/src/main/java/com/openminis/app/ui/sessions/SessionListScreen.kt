@@ -309,7 +309,7 @@ data class FolderGroupBlock(
      * that ends on its own, so it can never go stale.
      */
     val anyActive: Boolean = false,
-    // nanoMuse: badge membership survives folding; ids controls only the visible rows.
+    // Soven: badge membership survives folding; ids controls only the visible rows.
     val memberIds: List<String> = ids,
 )
 
@@ -388,7 +388,7 @@ internal fun partitionByFolder(
         // Pinned members first, stable partition — the pin is a display
         // affordance inside the group, not a reason to leave it.
         val displayOrdered = m.filter { it.pinnedAt != null } + m.filter { it.pinnedAt == null }
-        // nanoMuse: compute membership once for both row rendering and unread aggregation.
+        // Soven: compute membership once for both row rendering and unread aggregation.
         val memberIds = displayOrdered.map { it.id }
         FolderGroupBlock(
             folder = folder,
@@ -501,8 +501,8 @@ fun SessionListScreen(
     draftPlaceholderId: String? = null,
 ) {
     val context = LocalContext.current
-    // nanoMuse: one authenticator serves every content-revealing context-menu action.
-    val protectedSessionAction = io.github.nanomuse.ui.guard.rememberProtectedSessionAction()
+    // Soven: one authenticator serves every content-revealing context-menu action.
+    val protectedSessionAction = io.github.soven.ui.guard.rememberProtectedSessionAction()
     // T46: hoist VM ownership to the NavBackStackEntry's ViewModelStore so
     // [searchQuery] / [isSearchActive] survive navigation. The previous
     // `remember {}` scoping tied the VM to the composable's lifetime — pushing
@@ -2390,8 +2390,8 @@ private fun FolderCard(
                 // paused badge below and for the same reason: an expanded
                 // group's members carry their own rings, so a header copy
                 // would leave the user guessing which row it refers to.
-                // nanoMuse: a collapsed folder retains its members' unread signal.
-                if (block.isCollapsed) io.github.nanomuse.ui.chat.UnreadReplyGroupDot(block.memberIds, Modifier.align(Alignment.TopEnd))
+                // Soven: a collapsed folder retains its members' unread signal.
+                if (block.isCollapsed) io.github.soven.ui.chat.UnreadReplyGroupDot(block.memberIds, Modifier.align(Alignment.TopEnd))
                 if (block.isCollapsed && block.anyActive) {
                     SpinningRing(
                         color = categoryStyle(block.firstCategory).color,
@@ -2827,8 +2827,8 @@ private fun SessionRow(
                     )
                 }
             }
-            // nanoMuse: unread uses the other corner without changing the row height.
-            io.github.nanomuse.ui.chat.UnreadReplyDot(session.id, Modifier.align(Alignment.TopEnd))
+            // Soven: unread uses the other corner without changing the row height.
+            io.github.soven.ui.chat.UnreadReplyDot(session.id, Modifier.align(Alignment.TopEnd))
             if (badgeHead != null) {
                 SessionBadgeOverlay(
                     state = badgeHead,
@@ -2867,8 +2867,8 @@ private fun SessionRow(
             // During an active search, prefer the matched message snippet
             // (content hit) over the generic lastMessage preview. Falls back
             // to lastMessage when match was title-only (snippet is null).
-            // nanoMuse: protected conversation previews never reveal message snippets.
-            val protectedIds by io.github.nanomuse.guard.SessionAccess.protected.collectAsState()
+            // Soven: protected conversation previews never reveal message snippets.
+            val protectedIds by io.github.soven.guard.SessionAccess.protected.collectAsState()
             if (session.id in protectedIds) {
                 Text(stringResource(R.string.nm_session_protected), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (searchQuery.isNotBlank() && searchSnippet != null) {
@@ -3380,9 +3380,9 @@ private fun exportSession(
                 repository = chatRepository,
                 format = format,
             )
-            // nanoMuse: an export may finish after the access lease expires; never grant its URI while locked.
-            if (io.github.nanomuse.guard.AppAccess.locked.value) throw SecurityException("App access expired")
-            io.github.nanomuse.guard.SessionAccess.requireUnlocked(session.id)
+            // Soven: an export may finish after the access lease expires; never grant its URI while locked.
+            if (io.github.soven.guard.AppAccess.locked.value) throw SecurityException("App access expired")
+            io.github.soven.guard.SessionAccess.requireUnlocked(session.id)
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/zip"
                 putExtra(Intent.EXTRA_SUBJECT, session.title ?: "Conversation")

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.channels.base import Channel, Field
-from nanomuse.channels.store import (
+from soven.channels.base import Channel, Field
+from soven.channels.store import (
     CODE_ALPHABET,
     CODE_LENGTH,
     ChannelSettingsStore,
@@ -17,8 +17,8 @@ from nanomuse.channels.store import (
     new_code,
     vault_name,
 )
-from nanomuse.config import Settings
-from nanomuse.vault.vault import CredentialVault
+from soven.config import Settings
+from soven.vault.vault import CredentialVault
 
 
 class Demo(Channel):

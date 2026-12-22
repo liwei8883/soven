@@ -3,8 +3,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from nanomuse.memory import MemoryStore, similarity
-from nanomuse.memory.embeddings import MemoryIndex
+from soven.memory import MemoryStore, similarity
+from soven.memory.embeddings import MemoryIndex
 
 
 def large_store(tmp_path: Path) -> tuple[MemoryStore, str]:

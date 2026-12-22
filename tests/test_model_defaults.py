@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.cloud import CLOUD_KEY, DEFAULT_CHAT_MODEL, DEFAULT_GUI_MODEL, model_url
-from nanomuse.config import LLMSettings, Settings
-from nanomuse.llm.mock import MockLLM
-from nanomuse.llm.openai_chat import OpenAIChatLLM
-from nanomuse.llm.vision import model_takes_images
-from nanomuse.server.connections import PROVIDERS
+from soven.app import SovenApp
+from soven.cloud import CLOUD_KEY, DEFAULT_CHAT_MODEL, DEFAULT_GUI_MODEL, model_url
+from soven.config import LLMSettings, Settings
+from soven.llm.mock import MockLLM
+from soven.llm.openai_chat import OpenAIChatLLM
+from soven.llm.vision import model_takes_images
+from soven.server.connections import PROVIDERS
 from tests.test_phone import AutoApproveUI
 
 
@@ -63,7 +63,7 @@ def test_defaults_and_presets():
 
 
 def test_hands_model_follows_the_account(settings: Settings):
-    app = NanoMuseApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
+    app = SovenApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
     # own key, nothing under [gui]: the hands use the chat model
     assert not app.llm_is_cloud() and app.gui_model() == settings.llm.model
     # the account as the model: the relay's hands model, not the chat one
@@ -83,7 +83,7 @@ def test_hands_model_follows_the_account(settings: Settings):
 
 def test_hands_model_shares_the_chat_models_proxy(settings: Settings):
     settings.llm.proxy = "http://127.0.0.1:7890"
-    app = NanoMuseApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
+    app = SovenApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
     # same host as the chat model: reached the same way
     assert app.make_gui_llm().settings.proxy == "http://127.0.0.1:7890"  # type: ignore[attr-defined]
     # a [gui] model on its own host is not sent through the chat model's proxy
@@ -94,9 +94,9 @@ def test_hands_model_shares_the_chat_models_proxy(settings: Settings):
 
 
 def test_llm_ready_reads_the_vault_and_the_sign_in(settings: Settings, tmp_path: Path):
-    from nanomuse.llm.chatgpt import Token, TokenStore
-    from nanomuse.llm.factory import llm_ready
-    from nanomuse.vault import CredentialVault
+    from soven.llm.chatgpt import Token, TokenStore
+    from soven.llm.factory import llm_ready
+    from soven.vault import CredentialVault
 
     vault = CredentialVault(tmp_path / "v.json", tmp_path / "v.key")
     llm = LLMSettings(api_key="")

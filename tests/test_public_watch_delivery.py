@@ -7,12 +7,12 @@ from datetime import datetime, timedelta
 import httpx
 import pytest
 
-from nanomuse.llm import MockLLM
-from nanomuse.schema import LLMResponse
-from nanomuse.server import context_review, context_sources
-from nanomuse.server.api import create_app
-from nanomuse.server.context_sources import ContextSample
-from nanomuse.server.service import MuseService
+from soven.llm import MockLLM
+from soven.schema import LLMResponse
+from soven.server import context_review, context_sources
+from soven.server.api import create_app
+from soven.server.context_sources import ContextSample
+from soven.server.service import MuseService
 
 QUOTE = "The print dialog now loses the selected page range."
 URL = "https://github.com/sample/project/issues/3"

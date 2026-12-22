@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
-<title>nanoMuse hands</title>
+<title>Soven hands</title>
 <style>
   /* A transparent, click-through, always-on-top window over the whole display while the hands
      work — the phone's HandsStage, drawn for a desktop screen: a glow breathing along the four
@@ -198,7 +198,7 @@
       clearTimeout(markerTimer)
       markerTimer = setTimeout(() => mark.classList.add('fade'), MARKER_MS)
     }
-    if (window.nanomuseGlow?.platform === 'linux') {
+    if (window.sovenGlow?.platform === 'linux') {
       root.classList.add('x11')
       let lastLeak = 0
       const leak = (e) => {
@@ -206,11 +206,11 @@
         const now = Date.now()
         if (e.type !== 'pointerdown' && e.type !== 'wheel' && now - lastLeak < 100) return
         lastLeak = now
-        window.nanomuseGlow.leak(e.clientX, e.clientY, e.type)
+        window.sovenGlow.leak(e.clientX, e.clientY, e.type)
       }
       for (const type of ['pointerenter', 'pointermove', 'pointerdown', 'wheel']) document.getElementById('witness').addEventListener(type, leak, { passive: true })
     }
-    window.nanomuseGlow?.onState((s) => {
+    window.sovenGlow?.onState((s) => {
       root.classList.toggle('on', Boolean(s.active))
       root.classList.toggle('held', Boolean(s.held))
       if (!s.active) { hideMarks(); return }

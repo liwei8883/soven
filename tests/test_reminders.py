@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.reminders import ReminderStore, parse_when
-from nanomuse.schema import RiskLevel
-from nanomuse.tools import Reminders
+from soven.reminders import ReminderStore, parse_when
+from soven.schema import RiskLevel
+from soven.tools import Reminders
 
 
 def test_parse_when_reads_what_the_model_writes():

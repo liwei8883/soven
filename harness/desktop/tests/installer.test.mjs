@@ -2,7 +2,7 @@
 // install. electron-builder's NSIS target keeps "pre-compressed" extensions (.mp4 among them by
 // default) out of the installer's archive and writes those files one by one instead, skipping
 // every node_modules folder as it goes, so the dragon's clips under
-// resources/dsh/node_modules/dsh-nanomuse/assets/ were in neither place and the face above the
+// resources/dsh/node_modules/dsh-soven/assets/ were in neither place and the face above the
 // chat stood still on Windows (1.0.0). The config turns the exception off; this keeps it off.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -41,11 +41,11 @@ test("the Windows build writes the update metadata electron-updater reads", () =
   assert.ok(win.includes("  publish:"), "win.publish is set");
   const start = win.findIndex((line) => line === "  publish:");
   assert.ok(win.slice(start, start + 4).includes("    provider: generic"), "win.publish.provider is generic");
-  assert.ok(win.slice(start, start + 4).includes('    url: "https://nanomuse.cn/dl/win/"'), "win.publish.url is the mirror's dl/win");
+  assert.ok(win.slice(start, start + 4).includes('    url: "https://soven.cn/dl/win/"'), "win.publish.url is the mirror's dl/win");
 });
 
 test("the clips the installer must carry are in the bundle's assets", () => {
-  const assets = fileURLToPath(new URL("../dsh-nanomuse/assets/", here));
+  const assets = fileURLToPath(new URL("../dsh-soven/assets/", here));
   for (const mood of ["idle", "working", "waiting", "happy"]) {
     assert.ok(existsSync(join(assets, `dragon-${mood}.mp4`)), `dragon-${mood}.mp4`);
     assert.ok(existsSync(join(assets, `dragon-${mood}.webp`)), `dragon-${mood}.webp`);

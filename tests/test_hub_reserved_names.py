@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.hub import actions
-from nanomuse.tools import files as files_module
+from soven.hub import actions
+from soven.tools import files as files_module
 
 
 @pytest.mark.parametrize(

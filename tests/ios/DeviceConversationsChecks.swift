@@ -1,6 +1,6 @@
 import Foundation
 
-// Compile this with the production NanoMuseDeviceConversations.swift. Only its app services
+// Compile this with the production SovenDeviceConversations.swift. Only its app services
 // are replaced here. The real state machine, JSON archive and atomic writes run unchanged.
 struct HubDevice {
     let id: String
@@ -15,28 +15,28 @@ struct HubError: Error {
     let message: String
 }
 
-enum NanoMuseDirs {
+enum SovenDirs {
     static var root = FileManager.default.temporaryDirectory
 }
 
-enum NanoMuseLocale { static let tag = "en" }
+enum SovenLocale { static let tag = "en" }
 
 @MainActor
-enum NanoMuseCloud {
+enum SovenCloud {
     struct Account { let id: String }
     static var baseURL = "https://relay.invalid"
     static var isSignedIn = true
     static var account: Account? = Account(id: "account-a")
 }
 
-enum NanoMuseDeviceMention {
+enum SovenDeviceMention {
     struct Hit { let device: HubDevice; let task: String }
     // Mention parsing belongs to the app adapter, not the lifecycle under test.
     static func matches(_ text: String, devices: [HubDevice]) -> [Hit] { [] }
     static func taskText(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
-struct NanoMuseRemoteQuestion {
+struct SovenRemoteQuestion {
     struct GrantTarget { let identity: String }
     let id: String
     let preview: String
@@ -54,12 +54,12 @@ struct NanoMuseRemoteQuestion {
     }
 }
 
-enum NanoMuseSafetyLevel: String {
+enum SovenSafetyLevel: String {
     case cautious, balanced, unattended
     @MainActor static var current: Self = .balanced
 }
 
-enum NanoMuseDeclineNotes {
+enum SovenDeclineNotes {
     static let maxLength = 240
     @MainActor static var remembered: [String: String] = [:]
     static func scope(_ parts: String...) -> String { parts.joined(separator: "|") }
@@ -70,14 +70,14 @@ enum NanoMuseDeclineNotes {
 }
 
 @MainActor
-final class NanoMuseHub {
+final class SovenHub {
     struct Call {
         let target: String
         let action: String
         let args: [String: Any]
         let event: (([String: Any]) -> Void)?
     }
-    static let shared = NanoMuseHub()
+    static let shared = SovenHub()
     var connected = true
     var others: [HubDevice] = []
     var calls: [Call] = []
@@ -119,29 +119,29 @@ final class ReplyGate {
 struct DeviceConversationsChecks {
     @MainActor
     struct Fixture {
-        let model: NanoMuseDeviceConversations
+        let model: SovenDeviceConversations
         let device: HubDevice
         let root: URL
         init() {
-            root = FileManager.default.temporaryDirectory.appendingPathComponent("nanomuse-device-check-\(UUID())")
-            NanoMuseDirs.root = root
-            NanoMuseCloud.account = .init(id: "account-a")
-            NanoMuseCloud.isSignedIn = true
-            NanoMuseSafetyLevel.current = .balanced
-            NanoMuseDeclineNotes.remembered = [:]
-            let hub = NanoMuseHub.shared
+            root = FileManager.default.temporaryDirectory.appendingPathComponent("soven-device-check-\(UUID())")
+            SovenDirs.root = root
+            SovenCloud.account = .init(id: "account-a")
+            SovenCloud.isSignedIn = true
+            SovenSafetyLevel.current = .balanced
+            SovenDeclineNotes.remembered = [:]
+            let hub = SovenHub.shared
             hub.connected = true
             device = HubDevice(id: "device-a", name: "Computer")
             hub.others = [device, HubDevice(id: "device-b", name: "Other computer")]
             hub.calls = []
             hub.handler = nil
-            model = NanoMuseDeviceConversations()
+            model = SovenDeviceConversations()
             model.load()
         }
         func cleanup() { try? FileManager.default.removeItem(at: root) }
     }
 
-    static func chat(_ model: NanoMuseDeviceConversations, _ id: String) -> NanoMuseDeviceConversations.Chat {
+    static func chat(_ model: SovenDeviceConversations, _ id: String) -> SovenDeviceConversations.Chat {
         guard let saved = model.chats.first(where: { $0.id == id }) else { preconditionFailure("Chat missing") }
         return saved
     }
@@ -161,8 +161,8 @@ struct DeviceConversationsChecks {
         let id = try f.model.create(f.device)
         try f.model.draft("First prompt", in: id)
         let gate = ReplyGate()
-        NanoMuseHub.shared.handler = { call in
-            let bytes = try Data(contentsOf: NanoMuseDeviceConversations.fileURL)
+        SovenHub.shared.handler = { call in
+            let bytes = try Data(contentsOf: SovenDeviceConversations.fileURL)
             let saved = try JSONSerialization.jsonObject(with: bytes) as! [String: Any]
             let archivedChat = (saved["chats"] as! [[String: Any]]).first!
             let turn = (archivedChat["turns"] as! [[String: Any]]).last!
@@ -178,7 +178,7 @@ struct DeviceConversationsChecks {
         gate.finish(["state": "completed", "text": "First answer"])
         try await task.value
         precondition(chat(f.model, id).draft == "Newer input")
-        let reopened = NanoMuseDeviceConversations(); reopened.load()
+        let reopened = SovenDeviceConversations(); reopened.load()
         precondition(chat(reopened, id).turns.last?.answer == "First answer")
         precondition(chat(reopened, id).draft == "Newer input")
     }
@@ -187,17 +187,17 @@ struct DeviceConversationsChecks {
         let f = Fixture(); defer { f.cleanup() }
         let id = try f.model.create(f.device)
         try f.model.draft("Keep this prompt", in: id)
-        let originalURL = NanoMuseDeviceConversations.fileURL
+        let originalURL = SovenDeviceConversations.fileURL
         let original = try Data(contentsOf: originalURL)
         let blocker = f.root.appendingPathComponent("not-a-directory")
         try Data("fixture".utf8).write(to: blocker)
-        NanoMuseDirs.root = blocker
+        SovenDirs.root = blocker
         let sent = chat(f.model, id)
         do {
             try await f.model.send(sent, prompt: sent.draft, to: nil)
             preconditionFailure("A failed archive write must throw")
         } catch { /* The original archive and in-memory draft must survive. */ }
-        precondition(NanoMuseHub.shared.calls.isEmpty)
+        precondition(SovenHub.shared.calls.isEmpty)
         precondition(chat(f.model, id).turns.isEmpty)
         precondition(chat(f.model, id).draft == "Keep this prompt")
         let remaining = try Data(contentsOf: originalURL)
@@ -208,13 +208,13 @@ struct DeviceConversationsChecks {
         let f = Fixture(); defer { f.cleanup() }
         let id = try f.model.create(f.device)
         try f.model.draft("Uncertain prompt", in: id)
-        NanoMuseHub.shared.handler = { _ in throw HubError(code: "disconnected", message: "fixture") }
+        SovenHub.shared.handler = { _ in throw HubError(code: "disconnected", message: "fixture") }
         let sent = chat(f.model, id)
         try await f.model.send(sent, prompt: sent.draft, to: nil)
         let pending = chat(f.model, id).pending!
         precondition(pending.state == .unknown)
-        precondition(NanoMuseHub.shared.calls.count == 1)
-        NanoMuseHub.shared.handler = { call in
+        precondition(SovenHub.shared.calls.count == 1)
+        SovenHub.shared.handler = { call in
             precondition(call.action == "task.status")
             precondition(call.args["conversation"] as? String == id)
             precondition(call.args["turn_id"] as? String == pending.id)
@@ -223,7 +223,7 @@ struct DeviceConversationsChecks {
         try await f.model.refresh(chat(f.model, id), turn: pending)
         try f.model.draft("Do not replay", in: id)
         try await f.model.send(chat(f.model, id), prompt: "Do not replay", to: nil)
-        precondition(NanoMuseHub.shared.calls.map(\.action) == ["task", "task.status"])
+        precondition(SovenHub.shared.calls.map(\.action) == ["task", "task.status"])
         precondition(chat(f.model, id).pending?.id == pending.id)
         precondition(chat(f.model, id).draft == "Do not replay")
     }
@@ -233,16 +233,16 @@ struct DeviceConversationsChecks {
         let id = try f.model.create(f.device)
         try f.model.draft("Account A prompt", in: id)
         let gate = ReplyGate()
-        NanoMuseHub.shared.handler = { _ in try await gate.receive() }
+        SovenHub.shared.handler = { _ in try await gate.receive() }
         let sent = chat(f.model, id)
         let task = Task { try await f.model.send(sent, prompt: sent.draft, to: nil) }
         await gate.started()
         f.model.suspendForAccountChange()
-        NanoMuseCloud.account = .init(id: "account-b")
+        SovenCloud.account = .init(id: "account-b")
         f.model.resumeAfterAccountChange()
         precondition(f.model.storageError && !f.model.available && f.model.chats.isEmpty)
         let aArchive = f.root.appendingPathComponent("account-a.json")
-        try FileManager.default.moveItem(at: NanoMuseDeviceConversations.fileURL, to: aArchive)
+        try FileManager.default.moveItem(at: SovenDeviceConversations.fileURL, to: aArchive)
         f.model.resumeAfterAccountChange()
         let b = try f.model.create(f.device)
         try f.model.draft("Account B draft", in: b)
@@ -251,9 +251,9 @@ struct DeviceConversationsChecks {
         precondition(f.model.chats.count == 1 && chat(f.model, b).draft == "Account B draft")
         precondition(chat(f.model, b).turns.isEmpty)
         f.model.suspendForAccountChange()
-        NanoMuseCloud.account = .init(id: "account-a")
-        try FileManager.default.removeItem(at: NanoMuseDeviceConversations.fileURL)
-        try FileManager.default.moveItem(at: aArchive, to: NanoMuseDeviceConversations.fileURL)
+        SovenCloud.account = .init(id: "account-a")
+        try FileManager.default.removeItem(at: SovenDeviceConversations.fileURL)
+        try FileManager.default.moveItem(at: aArchive, to: SovenDeviceConversations.fileURL)
         f.model.resumeAfterAccountChange()
         precondition(chat(f.model, id).pending?.state == .unknown)
         precondition(chat(f.model, id).turns.last?.answer == nil)
@@ -263,14 +263,14 @@ struct DeviceConversationsChecks {
         let f = Fixture(); defer { f.cleanup() }
         let id = try f.model.create(f.device)
         try f.model.draft("Status prompt", in: id)
-        NanoMuseHub.shared.handler = { _ in throw HubError(code: "disconnected", message: "fixture") }
+        SovenHub.shared.handler = { _ in throw HubError(code: "disconnected", message: "fixture") }
         try await f.model.send(chat(f.model, id), prompt: "Status prompt", to: nil)
         let pending = chat(f.model, id).pending!
         let old = ReplyGate()
-        NanoMuseHub.shared.handler = { _ in try await old.receive() }
+        SovenHub.shared.handler = { _ in try await old.receive() }
         let first = Task { try await f.model.refresh(chat(f.model, id), turn: pending) }
         await old.started()
-        NanoMuseHub.shared.handler = { _ in ["state": "completed", "text": "Recovered result"] }
+        SovenHub.shared.handler = { _ in ["state": "completed", "text": "Recovered result"] }
         try await f.model.refresh(chat(f.model, id), turn: pending)
         old.finish(["state": "accepted"])
         try await first.value
@@ -282,8 +282,8 @@ struct DeviceConversationsChecks {
         let f = Fixture(); defer { f.cleanup() }
         let id = try f.model.create(f.device)
         try f.model.draft("@Other computer ask", in: id)
-        let other = NanoMuseHub.shared.others[1]
-        NanoMuseHub.shared.handler = { call in
+        let other = SovenHub.shared.others[1]
+        SovenHub.shared.handler = { call in
             precondition(call.target == other.id && call.action == "task")
             precondition(call.args["conversation"] as? String == call.args["turn_id"] as? String)
             call.event?(["stage": "approval", "approval_id": "fixture-approval", "preview": "Fixture step"])
@@ -291,7 +291,7 @@ struct DeviceConversationsChecks {
         }
         try await f.model.send(chat(f.model, id), prompt: "ask", to: other)
         let saved = chat(f.model, id), pending = saved.pending!
-        NanoMuseHub.shared.handler = { call in
+        SovenHub.shared.handler = { call in
             precondition(call.target == other.id)
             if call.action == "stop" {
                 precondition(call.args["conversation"] as? String == pending.id)

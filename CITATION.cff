@@ -1,37 +1,37 @@
 cff-version: 1.2.0
-message: "If you use nanoMuse in your work, please cite the paper (preferred-citation below)."
-title: "nanoMuse: an open-source personal agent for every device you own"
+message: "If you use Soven in your work, please cite this software and the upstream nanoMuse paper below."
+title: "Soven: an open-source, privacy-first personal agent"
 type: software
 authors:
-  - name: "nanoMuse Contributors"
-repository-code: "https://github.com/nano-muse/nanoMuse"
-url: "https://nanomuse.cn/"
+  - name: "Soven Contributors"
+repository-code: "https://github.com/liwei8883/soven"
+url: "https://github.com/liwei8883/soven"
 license: GPL-3.0-or-later
 version: 1.0.11
-date-released: 2026-12-10
+date-released: 2026-12-22
 keywords:
   - personal agent
   - AI assistant
   - on-device
-  - Android
-  - GUI agent
+  - MCP
+  - guardrails
   - cross-device
   - approvals
   - tool use
-preferred-citation:
-  type: generic
-  title: "nanoMuse: An Open-Source Personal Agent for Every Device You Own"
-  authors:
-    - family-names: Liu
-      given-names: Guangyi
-    - family-names: Liu
-      given-names: Yong
-    - family-names: Zhang
-      given-names: Jiangning
-  year: 2026
-  month: 10
-  url: "https://arxiv.org/abs/2610.08699"
-  identifiers:
-    - type: other
-      value: "arXiv:2610.08699"
-      description: "The arXiv preprint"
+references:
+  - type: generic
+    title: "nanoMuse: An Open-Source Personal Agent for Every Device You Own"
+    authors:
+      - family-names: Liu
+        given-names: Guangyi
+      - family-names: Liu
+        given-names: Yong
+      - family-names: Zhang
+        given-names: Jiangning
+    year: 2026
+    month: 10
+    url: "https://arxiv.org/abs/2610.08699"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.08699"
+        description: "Upstream nanoMuse arXiv preprint"

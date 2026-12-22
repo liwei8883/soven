@@ -9,9 +9,9 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from nanomuse.config import Settings, load_settings
-from nanomuse.evaluation.gui import load_cases, run_case, summarize
-from nanomuse.llm.factory import create_llm
+from soven.config import Settings, load_settings
+from soven.evaluation.gui import load_cases, run_case, summarize
+from soven.llm.factory import create_llm
 
 
 async def run(args: argparse.Namespace) -> int:

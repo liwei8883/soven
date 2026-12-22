@@ -10,16 +10,16 @@ from typing import Any
 
 from PIL import Image
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.config import GuardrailRule, GuardrailsSettings, Settings, unknown_keys
-from nanomuse.guardrails import GuardrailEngine, IdempotencyStore, SerialActionQueue
-from nanomuse.llm.mock import MockLLM
-from nanomuse.schema import Function, RiskLevel, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.base import BaseTool
-from nanomuse.tools.guardrails_tool import ActionGuardTool
-from nanomuse.tools.image_enhance import ImageEnhance
-from nanomuse.ui import HeadlessUI
+from soven.app import SovenApp
+from soven.config import GuardrailRule, GuardrailsSettings, Settings, unknown_keys
+from soven.guardrails import GuardrailEngine, IdempotencyStore, SerialActionQueue
+from soven.llm.mock import MockLLM
+from soven.schema import Function, RiskLevel, ToolCall, ToolResult
+from soven.sentinel import AuditLog, Sentinel
+from soven.tools.base import BaseTool
+from soven.tools.guardrails_tool import ActionGuardTool
+from soven.tools.image_enhance import ImageEnhance
+from soven.ui import HeadlessUI
 
 
 def test_declarative_guardrail_rules_and_config_schema() -> None:
@@ -241,7 +241,7 @@ def test_image_enhance_and_app_wiring(tmp_path: Path) -> None:
 
     settings = Settings(data_dir=tmp_path)
     settings.guardrails.enabled = True
-    app = NanoMuseApp(settings, ui=HeadlessUI(), llm=MockLLM([]))
+    app = SovenApp(settings, ui=HeadlessUI(), llm=MockLLM([]))
     try:
         names = {t.name for t in app.tools}
         assert "image_enhance" in names

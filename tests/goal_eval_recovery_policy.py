@@ -8,8 +8,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from nanomuse.goals.evaluation import canonical
-from nanomuse.schema import Function, LLMResponse, Message, ToolCall
+from soven.goals.evaluation import canonical
+from soven.schema import Function, LLMResponse, Message, ToolCall
 
 
 class ScriptedPolicy:

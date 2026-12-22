@@ -8,13 +8,13 @@ import httpx
 from test_accounts import auth, make
 from test_cloud import sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from soven_cloud.api import create_app
+from soven_cloud.db import Database
+from soven_cloud.senders import LogSender
+from soven_cloud.service import Cloud
 
 # the tests call the models as one of the apps would; `apps_only` (0.28) refuses other software
-APP_UA = {"User-Agent": "nanoMuse/0.0 (tests)"}
+APP_UA = {"User-Agent": "Soven/0.0 (tests)"}
 
 ADMIN = {"X-Admin-Token": "admin"}
 

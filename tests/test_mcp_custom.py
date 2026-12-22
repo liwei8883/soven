@@ -9,12 +9,12 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from nanomuse.config import MCPServerSettings, Settings, load_app_settings, unknown_keys
-from nanomuse.llm.mock import MockLLM
-from nanomuse.server.api import create_app
-from nanomuse.server.connections import mcp_header_vault_name
-from nanomuse.server.service import MuseService
-from nanomuse.tools.mcp_tools import MCPManager, MCPTool
+from soven.config import MCPServerSettings, Settings, load_app_settings, unknown_keys
+from soven.llm.mock import MockLLM
+from soven.server.api import create_app
+from soven.server.connections import mcp_header_vault_name
+from soven.server.service import MuseService
+from soven.tools.mcp_tools import MCPManager, MCPTool
 
 
 def test_mcp_headers_config_and_unknown_keys() -> None:

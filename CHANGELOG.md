@@ -1,22 +1,40 @@
 # Changelog
 
-All notable changes to nanoMuse. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/). Unreleased changes are on `main`.
+All notable changes to Soven (forked from nanoMuse under GPL-3.0-or-later). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/). Unreleased changes are on `main`.
 
 ## [Unreleased]
 
 ### Cloud
 
+- Renamed the relay package and admin console to `soven-cloud` (`soven_cloud`).
+
 ### Runtime
+
+- Renamed the Python package, CLI (`soven`), environment variables (`SOVEN_*`), and default data directory (`~/.soven`) from `nanomuse` to `soven`.
+- Added personal custom MCP server support with custom HTTP headers (backed by encrypted Vault references), non-persistent connection probing (`POST /api/connections/mcp/test`), and live reconnect (`POST /api/connections/mcp/{name}/reconnect`).
+- Added a generic declarative `[guardrails]` engine (`GuardrailEngine`, `SerialActionQueue`, SQLite `IdempotencyStore`, and `action_guard` tool) integrated with the Sentinel approval gate.
+- Added the `image_enhance` tool for local EXIF orientation, rotation, cropping, upscaling, and contrast/sharpness preprocessing, plus `scripts/import-persona-docs.py` for one-way read-only persona document imports.
 
 ### Web
 
+- Upgraded the MCP connections panel with HTTP headers input, connection testing, secret-preserving edit, live reconnect, expandable tool inspection, and `mcpServers` JSON import.
+- Rebranded the web console title, manifest, and UI copy to Soven and rebuilt `soven/server/static/`.
+
 ### Desktop
+
+- Renamed the DeepSeek Harness plugin (`harness/dsh-soven`) and Electron desktop shell (`soven-desktop`) to Soven.
 
 ### Android
 
+- Updated Android package identifiers (`io.github.soven.*`), app ID (`io.github.soven.app`), URL scheme (`soven`), and rebrand scripts to Soven.
+
 ### iOS
 
+- Updated iOS bundle identifiers (`io.github.soven.app`), sources (`android/src/ios/Soven`), URL schemes, and localization strings to Soven.
+
 ### Project
+
+- Forked from `nano-muse/nanoMuse` (GPL-3.0-or-later) and rebranded to Soven with preserved upstream copyright notices and attribution in `NOTICE`.
 
 ## [1.0.11] - 2026-12-10 · Lantern
 

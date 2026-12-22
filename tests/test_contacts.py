@@ -11,20 +11,20 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from nanomuse.cli import app as cli_app
-from nanomuse.config import (
+from soven.cli import app as cli_app
+from soven.config import (
     ContactSourceSettings,
     ContactsSettings,
     EmailSettings,
     Settings,
     load_app_settings,
 )
-from nanomuse.contacts import OWN, ContactBook, parse_vcards, render_vcard
-from nanomuse.llm import MockLLM
-from nanomuse.schema import RiskLevel
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools import Contacts, SendEmail
+from soven.contacts import OWN, ContactBook, parse_vcards, render_vcard
+from soven.llm import MockLLM
+from soven.schema import RiskLevel
+from soven.server import create_app
+from soven.server.service import MuseService
+from soven.tools import Contacts, SendEmail
 
 
 def private(path: Path) -> bool:

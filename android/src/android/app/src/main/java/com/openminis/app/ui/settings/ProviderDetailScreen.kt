@@ -88,7 +88,7 @@ fun ProviderDetailScreen(
     onModelEntryClick: (String) -> Unit = {},
     onAddCustomModel: () -> Unit = {},
     onVoiceServiceClick: (String) -> Unit = {},
-    onKeyAdded: (String) -> Unit = {}, // nanoMuse: a key where there was none → the "Use it for" card
+    onKeyAdded: (String) -> Unit = {}, // Soven: a key where there was none → the "Use it for" card
 ) {
     val config by providerRepository.config.collectAsState()
     val instance = config.instances.find { it.id == instanceId }
@@ -209,7 +209,7 @@ fun ProviderDetailScreen(
                             keyVisible = false
                         },
                         onSave = {
-                            val nmFirstKey = storedKey.isBlank() && editKeyValue.isNotBlank() // nanoMuse
+                            val nmFirstKey = storedKey.isBlank() && editKeyValue.isNotBlank() // Soven
                             providerRepository.saveApiKey(instanceId, editKeyValue)
                             // [T-android-provider-apikey-save-stale] Reflect the
                             // just-saved value in UI state immediately rather than
@@ -219,7 +219,7 @@ fun ProviderDetailScreen(
                             isEditingKey = false
                             editKeyValue = ""
                             keyVisible = false
-                            if (nmFirstKey) onKeyAdded(instanceId) // nanoMuse
+                            if (nmFirstKey) onKeyAdded(instanceId) // Soven
                         },
                     )
                 }
@@ -244,8 +244,8 @@ fun ProviderDetailScreen(
 
         // ─── Custom Base URL ────────────────────────────────────────
         if (instance.providerType != ProviderType.openRouter) {
-            // nanoMuse: plain http:// only for addresses on the local network (io.github.nanomuse.net.LanOnly)
-            val baseUrlProblem = io.github.nanomuse.net.LanOnly.refusedHost(customBaseURL)?.let { stringResource(R.string.nm_lan_only_https, it) }
+            // Soven: plain http:// only for addresses on the local network (io.github.soven.net.LanOnly)
+            val baseUrlProblem = io.github.soven.net.LanOnly.refusedHost(customBaseURL)?.let { stringResource(R.string.nm_lan_only_https, it) }
             SettingsSection(header = stringResource(R.string.provider_detail_custom_api_base), footer = baseUrlProblem) {
                 // URL input row — tighter vertical padding to match T226's
                 // SectionTextField height shrink (~-20%).
@@ -325,7 +325,7 @@ fun ProviderDetailScreen(
                 // Save action — TextButton presentation so it reads as a list
                 // row rather than a floating filled button inside the card.
                 MinisSmallTextButton(
-                    enabled = baseUrlProblem == null, // nanoMuse: LanOnly
+                    enabled = baseUrlProblem == null, // Soven: LanOnly
                     onClick = {
                         providerRepository.updateInstance(
                             instance.copy(
@@ -488,29 +488,29 @@ fun ProviderDetailScreen(
 
         // ─── Status ─────────────────────────────────────────────────
         SettingsSection(header = stringResource(R.string.provider_detail_status)) {
-            // nanoMuse: the Cloud instance off is the same switch as Settings › Models (refused, with the
+            // Soven: the Cloud instance off is the same switch as Settings › Models (refused, with the
             // sentence, while nothing else could answer); a provider of the person's own off while new
             // chats answered through it moves the chat slot to the next source (ModelSlots.chatLeaves)
-            val nmCloud = io.github.nanomuse.cloud.NanoMuseCloud.instance(exportContext)?.id == instanceId
+            val nmCloud = io.github.soven.cloud.SovenCloud.instance(exportContext)?.id == instanceId
             var nmRefused by remember { mutableStateOf(false) }
             SettingsSwitchRow(
                 title = stringResource(R.string.provider_detail_enabled),
                 checked = isEnabled,
                 onCheckedChange = {
-                    if (nmCloud) { // nanoMuse: see above
-                        val done = io.github.nanomuse.cloud.NanoMuseCloud.setModelsOn(exportContext, it)
+                    if (nmCloud) { // Soven: see above
+                        val done = io.github.soven.cloud.SovenCloud.setModelsOn(exportContext, it)
                         nmRefused = !done
                         if (done) isEnabled = it
                     } else {
                         isEnabled = it
                         providerRepository.updateInstance(instance.copy(isEnabled = it))
                         AppLogger.info(TAG, "Set enabled=$it for ${instance.id}")
-                        if (!it) io.github.nanomuse.models.ModelSlots.chatLeaves(exportContext, instance.id) // nanoMuse: see above
+                        if (!it) io.github.soven.models.ModelSlots.chatLeaves(exportContext, instance.id) // Soven: see above
                     }
                 },
                 showDivider = false,
             )
-            if (nmRefused) { // nanoMuse: the refusal, under the switch
+            if (nmRefused) { // Soven: the refusal, under the switch
                 Text(
                     text = stringResource(R.string.nm_models_cloud_off_refused),
                     style = MaterialTheme.typography.bodySmall,
@@ -554,8 +554,8 @@ fun ProviderDetailScreen(
         SettingsSection(
             header = stringResource(R.string.provider_detail_models_count_header, entries.size),
         ) {
-            // nanoMuse: distinguish the last live account menu or local fallback from a fresh listing.
-            io.github.nanomuse.ui.models.CodexCatalogueNotice(instance, providerRepository.codexCatalogues, Modifier.padding(horizontal = 16.dp))
+            // Soven: distinguish the last live account menu or local fallback from a fresh listing.
+            io.github.soven.ui.models.CodexCatalogueNotice(instance, providerRepository.codexCatalogues, Modifier.padding(horizontal = 16.dp))
             // Refresh action sits as the first row, mirroring the iOS
             // tap-to-refresh affordance in the section header area.
             SettingsRow(
@@ -747,10 +747,10 @@ fun ProviderDetailScreen(
             Text(stringResource(R.string.provider_detail_add_custom_model))
         }
 
-        // nanoMuse: the Cloud instance is the account itself (io.github.nanomuse.cloud.NanoMuseCloud);
+        // Soven: the Cloud instance is the account itself (io.github.soven.cloud.SovenCloud);
         // deleting it here signed the phone out. It is switched off above instead, and signed out
-        // under Settings › nanoMuse Cloud.
-        if (io.github.nanomuse.cloud.NanoMuseCloud.instance(exportContext)?.id == instanceId) {
+        // under Settings › Soven Cloud.
+        if (io.github.soven.cloud.SovenCloud.instance(exportContext)?.id == instanceId) {
             Text(
                 text = stringResource(R.string.nm_cloud_provider_no_delete),
                 style = MaterialTheme.typography.bodySmall,
@@ -957,8 +957,8 @@ private fun OAuthCredentialBlock(
         ) {
             Text(stringResource(R.string.provider_detail_sign_in))
         }
-        // nanoMuse: a proxy or VPN can swallow the localhost callback; after ten seconds the person can paste the address (#441).
-        io.github.nanomuse.oauth.OAuthCallbackRescue(active = isAuthenticating, providerType = instance.providerType)
+        // Soven: a proxy or VPN can swallow the localhost callback; after ten seconds the person can paste the address (#441).
+        io.github.soven.oauth.OAuthCallbackRescue(active = isAuthenticating, providerType = instance.providerType)
     }
 }
 

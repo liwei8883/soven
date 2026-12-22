@@ -1,6 +1,6 @@
 # Research
 
-**nanoMuse Team**
+**Soven Team**
 
 How can we build efficient personal agents that reliably handle complex tasks across applications and devices while continually learning from experience?
 
@@ -58,13 +58,13 @@ Adapts mobile GUI agents through app interaction and hierarchical feedback, with
 
 ## Foundation
 
-### nanoMuse
+### Soven
 
 arXiv 2026
 
 An open-source personal agent for phones, computers and the web.
 
-[Paper](https://arxiv.org/abs/2610.08699) · [Project](https://nanomuse.cn/) · [Code](https://github.com/nano-muse/nanoMuse)
+[Paper](https://arxiv.org/abs/2610.08699) · [Project](https://soven.cn/) · [Code](https://github.com/liwei8883/soven)
 
 ### Phone GUI agent survey
 

@@ -8,17 +8,17 @@ from typing import Any
 
 import pytest
 
-from nanomuse.agent import MuseAgent
-from nanomuse.config import Settings
-from nanomuse.goals import GoalStore
-from nanomuse.llm import MockLLM
-from nanomuse.llm import budget as task_budget
-from nanomuse.memory import MemoryStore
-from nanomuse.schema import Function, LLMResponse, RiskLevel, Role, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools import Files, Terminate, ToolCollection
-from nanomuse.tools.base import BaseTool, CallAssessment
-from nanomuse.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
+from soven.agent import MuseAgent
+from soven.config import Settings
+from soven.goals import GoalStore
+from soven.llm import MockLLM
+from soven.llm import budget as task_budget
+from soven.memory import MemoryStore
+from soven.schema import Function, LLMResponse, RiskLevel, Role, ToolCall, ToolResult
+from soven.sentinel import AuditLog, Sentinel
+from soven.tools import Files, Terminate, ToolCollection
+from soven.tools.base import BaseTool, CallAssessment
+from soven.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
 
 
 def _tc(name: str, **args: Any) -> ToolCall:
@@ -395,7 +395,7 @@ async def test_budget_stop_reports_previous_retries(settings: Settings) -> None:
 async def test_sandbox_write_retries_use_short_backoff(
     settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import nanomuse.agent.core as agent_core
+    import soven.agent.core as agent_core
 
     delays: list[float] = []
 

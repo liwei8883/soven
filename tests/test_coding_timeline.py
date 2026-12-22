@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from nanomuse.coding import agents
-from nanomuse.coding import service as coding_service
-from nanomuse.coding.protocol import PageError, page, preview, scope
-from nanomuse.coding.runner import Run
-from nanomuse.coding.service import CodingError, CodingService
-from nanomuse.coding.timeline import Timeline, history, patch_files
+from soven.coding import agents
+from soven.coding import service as coding_service
+from soven.coding.protocol import PageError, page, preview, scope
+from soven.coding.runner import Run
+from soven.coding.service import CodingError, CodingService
+from soven.coding.timeline import Timeline, history, patch_files
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures/coding-timeline.json").read_text())
 
@@ -23,7 +23,7 @@ FIXTURES = json.loads((Path(__file__).parent / "fixtures/coding-timeline.json").
 def test_codex_saved_titles_and_context_filter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NANOMUSE_CODING_HOME", str(tmp_path))
+    monkeypatch.setenv("SOVEN_CODING_HOME", str(tmp_path))
     root = tmp_path / ".codex"
     store = root / "sessions"
     store.mkdir(parents=True)
@@ -132,8 +132,8 @@ def test_pages_are_bounded_and_versioned() -> None:
 
 def test_scopes_do_not_confuse_project_prefixes(tmp_path: Path) -> None:
     assert scope("", tmp_path) == "chats"
-    assert scope(str(tmp_path / "Documents/nanoMuse/Chats/a"), tmp_path) == "chats"
-    assert scope(str(tmp_path / "Documents/nanoMuse/Chats-extra"), tmp_path) == "projects"
+    assert scope(str(tmp_path / "Documents/Soven/Chats/a"), tmp_path) == "chats"
+    assert scope(str(tmp_path / "Documents/Soven/Chats-extra"), tmp_path) == "projects"
 
 
 def test_item_and_diff_are_bound_to_a_session(monkeypatch: pytest.MonkeyPatch) -> None:

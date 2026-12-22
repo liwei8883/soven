@@ -15,14 +15,14 @@ from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 from PIL import Image
 
-from nanomuse.agent import Incoming, MuseAgent
-from nanomuse.config import LLMSettings, Settings, apply_app_settings
-from nanomuse.llm import MockLLM
-from nanomuse.llm import openai_chat as chat_mod
-from nanomuse.llm.openai_chat import OpenAIChatLLM
-from nanomuse.llm.openai_responses import _to_input_items
-from nanomuse.llm.prompt_tools import PromptToolAdapter
-from nanomuse.llm.vision import (
+from soven.agent import Incoming, MuseAgent
+from soven.config import LLMSettings, Settings, apply_app_settings
+from soven.llm import MockLLM
+from soven.llm import openai_chat as chat_mod
+from soven.llm.openai_chat import OpenAIChatLLM
+from soven.llm.openai_responses import _to_input_items
+from soven.llm.prompt_tools import PromptToolAdapter
+from soven.llm.vision import (
     REMOVED_NOTE,
     content_parts,
     image_data_url,
@@ -30,12 +30,12 @@ from nanomuse.llm.vision import (
     says_no_images,
     without_images,
 )
-from nanomuse.schema import Attachment, Function, LLMResponse, Message, ToolCall
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.server.api import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools import Files, Terminate, ToolCollection
-from nanomuse.ui import HeadlessUI
+from soven.schema import Attachment, Function, LLMResponse, Message, ToolCall
+from soven.sentinel import AuditLog, Sentinel
+from soven.server.api import create_app
+from soven.server.service import MuseService
+from soven.tools import Files, Terminate, ToolCollection
+from soven.ui import HeadlessUI
 
 
 def make_pdf(text: str) -> bytes:

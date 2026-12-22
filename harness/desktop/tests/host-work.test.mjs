@@ -42,17 +42,17 @@ function fakeHost() {
         res.writeHead(401).end("unauthorized");
         return;
       }
-      if (req.method === "GET" && url.pathname === "/nanomuse/cloud/work") {
+      if (req.method === "GET" && url.pathname === "/soven/cloud/work") {
         res.writeHead(workStatus, { "content-type": "application/json" }).end(JSON.stringify(workBody));
         return;
       }
-      if (req.method === "POST" && url.pathname === "/nanomuse/cloud/work/gate") {
+      if (req.method === "POST" && url.pathname === "/soven/cloud/work/gate") {
         const body = JSON.parse(await collect());
         seen.gates.push(body);
         res.writeHead(gateStatus, { "content-type": "application/json" }).end(JSON.stringify(gateBody ?? body));
         return;
       }
-      if (req.method === "POST" && url.pathname === "/nanomuse/cloud/work/stop") {
+      if (req.method === "POST" && url.pathname === "/soven/cloud/work/stop") {
         seen.stops += 1;
         res.writeHead(stopStatus, { "content-type": "application/json" }).end(JSON.stringify(stopBody));
         return;

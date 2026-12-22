@@ -14,11 +14,11 @@ import pytest
 from test_allowance import make
 from test_cloud import APP_UA, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import ModelSpec, Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Caller, Cloud, CloudError
+from soven_cloud.api import create_app
+from soven_cloud.config import ModelSpec, Settings
+from soven_cloud.db import Database
+from soven_cloud.senders import LogSender
+from soven_cloud.service import Caller, Cloud, CloudError
 
 
 def account(db: Database, name: str = "test-account") -> str:

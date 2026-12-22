@@ -1,5 +1,5 @@
 """A vendor that wants one id per conversation (OpenCode Go's ``x-opencode-session``) gets it,
-with nanoMuse's own user agent; every other vendor gets neither."""
+with Soven's own user agent; every other vendor gets neither."""
 
 from __future__ import annotations
 
@@ -12,13 +12,13 @@ import httpx
 import pytest
 from openai import AsyncOpenAI
 
-from nanomuse import __version__
-from nanomuse.config import LLMSettings, Settings
-from nanomuse.llm import openai_chat as chat_mod
-from nanomuse.llm import openai_responses as responses_mod
-from nanomuse.llm import session
-from nanomuse.llm.factory import create_llm, session_header
-from nanomuse.schema import LLMResponse, Message
+from soven import __version__
+from soven.config import LLMSettings, Settings
+from soven.llm import openai_chat as chat_mod
+from soven.llm import openai_responses as responses_mod
+from soven.llm import session
+from soven.llm.factory import create_llm, session_header
+from soven.schema import LLMResponse, Message
 
 GO = "https://opencode.ai/zen/go/v1"
 
@@ -94,7 +94,7 @@ def slot(**kw: Any) -> LLMSettings:
     return LLMSettings(**{**base, **kw})
 
 
-async def test_go_calls_carry_the_conversation_and_name_nanomuse(wire: Wire):
+async def test_go_calls_carry_the_conversation_and_name_soven(wire: Wire):
     llm = create_llm(slot(provider="opencode-go", base_url=None))
     with session.conversation("thread-1"):
         await llm.ask([Message.user("hi")])
@@ -103,7 +103,7 @@ async def test_go_calls_carry_the_conversation_and_name_nanomuse(wire: Wire):
         await llm.ask([Message.user("another chat")])
     assert str(wire.requests[0].url) == f"{GO}/chat/completions"
     assert wire.headers("x-opencode-session") == ["thread-1", "thread-1", "thread-2"]
-    assert wire.headers("user-agent") == [f"nanoMuse/{__version__}"] * 3
+    assert wire.headers("user-agent") == [f"Soven/{__version__}"] * 3
 
 
 async def test_a_call_outside_a_conversation_carries_the_clients_own_stable_id(wire: Wire):
@@ -131,7 +131,7 @@ async def test_the_responses_client_sends_it_as_well(wire: Wire):
 
 
 async def test_other_vendors_get_no_session_header_but_are_told_the_name(wire: Wire):
-    """nanoMuse Cloud answers the nanoMuse clients only (relay 0.28) and reads the user
+    """Soven Cloud answers the Soven clients only (relay 0.28) and reads the user
     agent for it, so the runtime names itself to every vendor, as the phones do; the
     conversation id goes only where a vendor asks for one."""
     for provider, base_url in (("opencode-zen", None), ("deepseek", None), ("openai", None)):
@@ -139,7 +139,7 @@ async def test_other_vendors_get_no_session_header_but_are_told_the_name(wire: W
         with session.conversation("t"):
             await llm.ask([Message.user("hi")])
     assert wire.headers("x-opencode-session") == [None, None, None]
-    assert wire.headers("user-agent") == [f"nanoMuse/{__version__}"] * 3
+    assert wire.headers("user-agent") == [f"Soven/{__version__}"] * 3
 
 
 async def test_a_user_agent_the_person_set_stands(wire: Wire):
@@ -248,11 +248,11 @@ def test_an_id_that_is_no_header_value_is_sent_as_a_stable_uuid():
 
 
 async def test_the_agent_loop_names_its_conversation_for_every_call(settings: Settings):
-    from nanomuse.agent import MuseAgent
-    from nanomuse.llm import MockLLM
-    from nanomuse.sentinel import AuditLog, Sentinel
-    from nanomuse.tools import Terminate, ToolCollection
-    from nanomuse.ui import HeadlessUI
+    from soven.agent import MuseAgent
+    from soven.llm import MockLLM
+    from soven.sentinel import AuditLog, Sentinel
+    from soven.tools import Terminate, ToolCollection
+    from soven.ui import HeadlessUI
 
     seen: list[str | None] = []
 

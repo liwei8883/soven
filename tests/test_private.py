@@ -1,4 +1,4 @@
-"""A file kept to its owner (nanomuse/private.py)."""
+"""A file kept to its owner (soven/private.py)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse import private
-from nanomuse.private import keep_private
+from soven import private
+from soven.private import keep_private
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the process token is a Windows API")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-way read-only import of personal Markdown docs into nanoMuse ``<data_dir>/docs/``.
+"""One-way read-only import of personal Markdown docs into Soven ``<data_dir>/docs/``.
 
 Reads ``SOUL.md``, ``USER.md``, ``IDENTITY.md``, ``MEMORY.md``, and ``AGENTS.md`` from any
 local directory without ever modifying the source directory. Skips files containing obvious
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from nanomuse.persona_docs import DOC_FILENAMES, DOC_MAX_BYTES, PersonaDocStore, contains_secret
+from soven.persona_docs import DOC_FILENAMES, DOC_MAX_BYTES, PersonaDocStore, contains_secret
 
 _EXCLUDED_SUBPATHS = ("files/", "vault", "passwords", "contacts", "id_card")
 
@@ -119,7 +119,7 @@ def import_persona_docs(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="One-way read-only import of SOUL/USER/IDENTITY/MEMORY/AGENTS docs into nanoMuse."
+        description="One-way read-only import of SOUL/USER/IDENTITY/MEMORY/AGENTS docs into Soven."
     )
     parser.add_argument(
         "--source",
@@ -128,8 +128,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--data-dir",
-        default="~/.nanomuse",
-        help="Target nanoMuse data_dir (default: ~/.nanomuse).",
+        default="~/.soven",
+        help="Target Soven data_dir (default: ~/.soven).",
     )
     parser.add_argument(
         "--dry-run",

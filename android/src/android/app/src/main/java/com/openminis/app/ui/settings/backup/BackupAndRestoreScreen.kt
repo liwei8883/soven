@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Attachment // nanoMuse: the chat files row
+import androidx.compose.material.icons.outlined.Attachment // Soven: the chat files row
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -220,8 +220,8 @@ private fun BackupTab(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val selected by vm.selected.collectAsState()
-    // nanoMuse: interactive exports include protected chat content; scheduled backups remain unchanged.
-    val protectedBackupAction = io.github.nanomuse.ui.guard.rememberProtectedBackupAction()
+    // Soven: interactive exports include protected chat content; scheduled backups remain unchanged.
+    val protectedBackupAction = io.github.soven.ui.guard.rememberProtectedBackupAction()
     val encrypt by vm.encrypt.collectAsState()
     val maxFileSizeMB by vm.maxFileSizeMB.collectAsState()
     val running by vm.isRunning.collectAsState()
@@ -280,7 +280,7 @@ private fun BackupTab(
         footer = includeFooter,
     ) {
         val cats = BackupCategory.backupable
-        val chatFiles by vm.chatFiles.collectAsState() // nanoMuse: #561
+        val chatFiles by vm.chatFiles.collectAsState() // Soven: #561
         cats.forEachIndexed { i, cat ->
             CategorySwitchRow(
                 title = stringResource(categoryNameRes(cat)),
@@ -291,7 +291,7 @@ private fun BackupTab(
                 enabled = !running,
                 showDivider = i < cats.lastIndex || hasFileTree,
             )
-            // nanoMuse: the conversations' files are a choice of their own, since they are what
+            // Soven: the conversations' files are a choice of their own, since they are what
             // makes a chats backup large (#561). Shown under Chats while Chats is on.
             if (cat == BackupCategory.CHATS && cat in selected) {
                 CategorySwitchRow(
@@ -394,8 +394,8 @@ private fun BackupTab(
 
     // -- Action --
     Column(Modifier.padding(16.dp)) {
-        // nanoMuse: starting a fresh backup never silently replaces an interrupted one.
-        io.github.nanomuse.ui.guard.BackupResumeActions(running) {
+        // Soven: starting a fresh backup never silently replaces an interrupted one.
+        io.github.soven.ui.guard.BackupResumeActions(running) {
             protectedBackupAction(BackupCategory.CHATS in selected) {
                 vm.startExport(passphrase.takeIf { encrypt }, resumeInterrupted = true)
             }
@@ -1532,8 +1532,8 @@ internal fun categoryLabel(key: String): String =
     BackupCategory.fromKey(key)?.let { stringResource(categoryNameRes(it)) } ?: key
 
 /** Localized display name per category. */
-// nanoMuse: the exporter and page share the same category vocabulary.
-internal fun categoryNameRes(cat: BackupCategory): Int = io.github.nanomuse.backup.BackupLabels.categoryNameRes(cat)
+// Soven: the exporter and page share the same category vocabulary.
+internal fun categoryNameRes(cat: BackupCategory): Int = io.github.soven.backup.BackupLabels.categoryNameRes(cat)
 
 /**
  * Circular colored category icon — the Android counterpart of iOS

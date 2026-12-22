@@ -8,12 +8,12 @@ import httpx
 import pytest
 from test_cloud import APP_UA, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import QIANFAN_IMAGE, QIANFAN_MODELS, QIANFAN_VIDEO, Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.qianfan_media import video_payload
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud, CloudError
+from soven_cloud.api import create_app
+from soven_cloud.config import QIANFAN_IMAGE, QIANFAN_MODELS, QIANFAN_VIDEO, Settings
+from soven_cloud.db import Database
+from soven_cloud.qianfan_media import video_payload
+from soven_cloud.senders import LogSender
+from soven_cloud.service import Cloud, CloudError
 
 BASE = "https://qianfan.baidubce.com/v2"
 PHOTO = "https://materials.example/portrait.jpg"

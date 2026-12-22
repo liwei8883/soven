@@ -6,8 +6,8 @@ from functools import partial
 import httpx
 import pytest
 
-from nanomuse.server import public_sources
-from nanomuse.server.public_sources import PublicItem, fetch_public, normalize_target
+from soven.server import public_sources
+from soven.server.public_sources import PublicItem, fetch_public, normalize_target
 
 NOW = datetime(2026, 5, 17, 12, tzinfo=UTC)
 

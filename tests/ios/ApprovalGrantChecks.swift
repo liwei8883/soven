@@ -13,38 +13,38 @@ private func wire(_ resource: String, _ digit: String) -> [String: Any] {
 private enum ApprovalGrantChecks {
     static func main() {
         let prefix = String(repeating: "x", count: 60)
-        let one = NanoMuseApprovalGrantTarget(wire: wire(prefix + "one", "a"))
-        let two = NanoMuseApprovalGrantTarget(wire: wire(prefix + "two", "b"))
+        let one = SovenApprovalGrantTarget(wire: wire(prefix + "one", "a"))
+        let two = SovenApprovalGrantTarget(wire: wire(prefix + "two", "b"))
         precondition(one != nil && two != nil && one?.identity != two?.identity)
-        precondition(NanoMuseApprovalGrantTarget(wire: nil) == nil)
+        precondition(SovenApprovalGrantTarget(wire: nil) == nil)
         precondition(
-            nanoMuseCanRememberApproval(target: one, wireRisk: "destructive", scheduled: false)
+            SovenCanRememberApproval(target: one, wireRisk: "destructive", scheduled: false)
         )
         precondition(
-            !nanoMuseCanRememberApproval(target: nil, wireRisk: "destructive", scheduled: false)
+            !SovenCanRememberApproval(target: nil, wireRisk: "destructive", scheduled: false)
         )
         precondition(
-            !nanoMuseCanRememberApproval(target: one, wireRisk: "payment", scheduled: false)
+            !SovenCanRememberApproval(target: one, wireRisk: "payment", scheduled: false)
         )
         precondition(
-            !nanoMuseCanRememberApproval(target: one, wireRisk: "outbound", scheduled: true)
+            !SovenCanRememberApproval(target: one, wireRisk: "outbound", scheduled: true)
         )
-        precondition(NanoMuseApprovalGrantTarget(wire: [
+        precondition(SovenApprovalGrantTarget(wire: [
             "version": 1, "tool": "shell", "resource": "x", "action": "not-a-digest",
         ]) == nil)
-        precondition(NanoMuseApprovalGrantTarget(wire: [
+        precondition(SovenApprovalGrantTarget(wire: [
             "version": 1, "tool": "shell", "resource": "x",
             "action": "sha256:" + String(repeating: "١", count: 64),
         ]) == nil)
 
-        var grants = NanoMuseApprovalSessionGrants()
-        let first = NanoMuseApprovalSessionGrants.Key(
+        var grants = SovenApprovalSessionGrants()
+        let first = SovenApprovalSessionGrants.Key(
             sessionId: "chat-one",
             deviceId: "device-one",
             risk: "delete",
             target: one!.identity
         )
-        let otherChat = NanoMuseApprovalSessionGrants.Key(
+        let otherChat = SovenApprovalSessionGrants.Key(
             sessionId: "chat-two",
             deviceId: first.deviceId,
             risk: first.risk,

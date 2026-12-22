@@ -9,10 +9,10 @@ from zoneinfo import ZoneInfo
 import httpx
 import pytest
 
-from nanomuse.calendar import CalendarFeeds, expand, make_ics, parse_ics
-from nanomuse.calendar.ics import parse_duration, unescape, unfold
-from nanomuse.config import CalendarFeedSettings, CalendarSettings
-from nanomuse.tools import Calendar
+from soven.calendar import CalendarFeeds, expand, make_ics, parse_ics
+from soven.calendar.ics import parse_duration, unescape, unfold
+from soven.config import CalendarFeedSettings, CalendarSettings
+from soven.tools import Calendar
 
 TZ = ZoneInfo("Asia/Shanghai")
 

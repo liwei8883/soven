@@ -7,8 +7,8 @@ import httpx
 import pytest
 from test_cloud import make_stack, sign_up
 
-from nanomuse_cloud.catalog import Catalog, Entry, Probe
-from nanomuse_cloud.config import ModelSpec, Settings
+from soven_cloud.catalog import Catalog, Entry, Probe
+from soven_cloud.config import ModelSpec, Settings
 
 
 @pytest.mark.asyncio

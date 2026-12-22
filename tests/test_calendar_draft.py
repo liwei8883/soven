@@ -9,9 +9,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from nanomuse.calendar.feeds import CalendarFeeds
-from nanomuse.config import CalendarSettings
-from nanomuse.tools.calendar_tool import Calendar
+from soven.calendar.feeds import CalendarFeeds
+from soven.config import CalendarSettings
+from soven.tools.calendar_tool import Calendar
 
 
 @pytest.fixture()

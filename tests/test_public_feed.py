@@ -8,8 +8,8 @@ from functools import partial
 import httpx
 import pytest
 
-from nanomuse.server import public_feed
-from nanomuse.server.public_feed import fetch_feed, parse_feed
+from soven.server import public_feed
+from soven.server.public_feed import fetch_feed, parse_feed
 
 NOW = datetime(2026, 5, 17, 12, tzinfo=UTC)
 FEED = "https://example.org/blog/feed"

@@ -14,8 +14,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from nanomuse.avatar import studio as studio_mod
-from nanomuse.avatar.studio import (
+from soven.avatar import studio as studio_mod
+from soven.avatar.studio import (
     CLIP_MOODS,
     PICTURES_PER_FACE,
     Endpoint,
@@ -24,10 +24,10 @@ from nanomuse.avatar.studio import (
     parse_choice,
     parse_request,
 )
-from nanomuse.config import Settings
-from nanomuse.llm import MockLLM
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
+from soven.config import Settings
+from soven.llm import MockLLM
+from soven.server import create_app
+from soven.server.service import MuseService
 
 
 @pytest.mark.parametrize(
@@ -385,7 +385,7 @@ def test_without_an_image_model_the_chat_says_so(settings: Settings) -> None:
 @pytest.mark.parametrize(
     ("base", "host"),
     [
-        ("https://cloud.nanomuse.cn/v1", "https://cloud.nanomuse.cn"),
+        ("https://cloud.soven.cn/v1", "https://cloud.soven.cn"),
         ("https://dashscope.aliyuncs.com/compatible-mode/v1", "https://dashscope.aliyuncs.com"),
         ("https://dashscope.aliyuncs.com/api/v1", "https://dashscope.aliyuncs.com"),
     ],
@@ -395,7 +395,7 @@ def test_video_host_is_the_root_of_the_model_url(base: str, host: str) -> None:
         base_url=base,
         api_key="k",
         image_model="i",
-        cloud="nanomuse" in base,
+        cloud="soven" in base,
         video_model="wan2.2-i2v-flash",
     )
     assert ep.video_host == host and ep.clips
@@ -416,19 +416,19 @@ def test_hosted_media_uses_current_menu_without_submitting_voice_free_avatar_cli
     studio_server,
 ) -> None:
     _, service, _ = studio_server
-    service.hub.cloud.base_url = "https://cloud.nanomuse.cn"
-    service.settings.llm.base_url = "https://cloud.nanomuse.cn/v1"
+    service.hub.cloud.base_url = "https://cloud.soven.cn"
+    service.settings.llm.base_url = "https://cloud.soven.cn/v1"
     service.settings.llm.image_model = "qwen-image-3.0"
     service.settings.llm.video_model = "wan2.2-i2v-flash"
     service.hub.models = [
-        {"id": "qwen-image-3.0", "nanomuse": {"kind": "image"}},
-        {"id": "wan2.2-i2v-flash", "nanomuse": {"kind": "video"}},
+        {"id": "qwen-image-3.0", "soven": {"kind": "image"}},
+        {"id": "wan2.2-i2v-flash", "soven": {"kind": "video"}},
     ]
     assert service.avatar.endpoint() is None
     service.hub.models.extend(
         [
-            {"id": "musesteamer-air-image", "nanomuse": {"kind": "image"}},
-            {"id": "ernie-wizshot-me", "nanomuse": {"kind": "video"}},
+            {"id": "musesteamer-air-image", "soven": {"kind": "image"}},
+            {"id": "ernie-wizshot-me", "soven": {"kind": "video"}},
         ]
     )
     ep = service.avatar.endpoint()

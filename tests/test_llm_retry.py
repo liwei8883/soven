@@ -5,10 +5,10 @@ from __future__ import annotations
 import httpx
 import openai
 
-from nanomuse.llm.codex import UpstreamError
-from nanomuse.llm.gemini_oauth import GeminiOAuthError
-from nanomuse.llm.openai_chat import EmptyCompletion, PartialStreamError
-from nanomuse.llm.retry import (
+from soven.llm.codex import UpstreamError
+from soven.llm.gemini_oauth import GeminiOAuthError
+from soven.llm.openai_chat import EmptyCompletion, PartialStreamError
+from soven.llm.retry import (
     extract_retry_after_seconds,
     is_retryable_llm_error,
     wait_with_retry_after,
@@ -16,7 +16,7 @@ from nanomuse.llm.retry import (
 
 
 def _req() -> httpx.Request:
-    return httpx.Request("POST", "https://cloud.nanomuse.cn/v1/chat/completions")
+    return httpx.Request("POST", "https://cloud.soven.cn/v1/chat/completions")
 
 
 def test_inline_sse_upstream_busy_api_error_is_retryable() -> None:

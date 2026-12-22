@@ -1,4 +1,4 @@
-/* nanoMuse phone public source readers. Native code performs each bounded GET. */
+/* Soven phone public source readers. Native code performs each bounded GET. */
 (function (global) {
   "use strict";
 
@@ -634,7 +634,7 @@
   }
 
   global.nmWatchNormalize = normalize;
-  global.NanoMusePublicRead = function (text) {
+  global.SovenPublicRead = function (text) {
     try {
       return JSON.stringify(run(JSON.parse(text)));
     } catch (ignored) {

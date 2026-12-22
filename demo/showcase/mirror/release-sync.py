@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Mirrors the newest nanoMuse releases so a download in China does not have to reach GitHub.
+"""Mirrors the newest Soven releases so a download in China does not have to reach GitHub.
 
 Asks the GitHub API for the repository's releases, takes the newest KEEP that are neither
 drafts nor pre-releases, and fetches every asset of each into WWW_ROOT/dl/<tag>/<name> —
-Caddy serves that directory at https://nanomuse.cn/dl/ (mirror/nanomuse.cn.caddy). A file
+Caddy serves that directory at https://soven.cn/dl/ (mirror/soven.cn.caddy). A file
 is downloaded to a dot-file next to it (`.<name>.part`, which the site block's `hide .*`
 keeps out of the listing) and renamed once whole, so a visitor never gets, or sees, half a
 package. Asset IDs, modification times and SHA-256 digests identify replacements, including
@@ -27,7 +27,7 @@ The systemd timer runs it every fifteen minutes (four unauthenticated API calls 
 the sixty allowed); a run with nothing new makes one request and prints nothing. Idempotent.
 
     WWW_ROOT       where sites live (the showcase's www/ by default; /srv/www in the container)
-    MIRROR_RELEASES_REPO   owner/name to mirror (nano-muse/nanoMuse)
+    MIRROR_RELEASES_REPO   owner/name to mirror (liwei8883/soven)
     MIRROR_RELEASES_KEEP   how many releases to keep (2)
     GITHUB_TOKEN   optional; lifts the API limit, never needed at this cadence
 """
@@ -49,10 +49,10 @@ import urllib.request
 from pathlib import Path
 from typing import IO
 
-REPO = os.environ.get("MIRROR_RELEASES_REPO", "nano-muse/nanoMuse")
+REPO = os.environ.get("MIRROR_RELEASES_REPO", "liwei8883/soven")
 KEEP = max(1, int(os.environ.get("MIRROR_RELEASES_KEEP", "2")))
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=10"
-UA = "nanomuse-release-mirror (+https://nanomuse.cn)"
+UA = "soven-release-mirror (+https://soven.cn)"
 CHUNK = 1 << 20
 MANIFEST = ".mirror-assets.json"
 
@@ -260,7 +260,7 @@ def verify_checksums(folder: Path, names: set[str]) -> None:
         if not targets or (name.endswith(".sha256") and targets != {name.removesuffix(".sha256")}):
             raise OSError(f"{name}: incomplete checksum file")
         if name == "SHA256SUMS-desktop.txt" and targets != {
-            n for n in names if n.startswith("nanoMuse-Desktop-") or n == "latest.yml"
+            n for n in names if n.startswith("Soven-Desktop-") or n == "latest.yml"
         }:
             raise OSError(f"{name}: does not cover the complete desktop set")
 
@@ -371,7 +371,7 @@ def sync_release(rel: dict, root: Path) -> list[dict]:
         if not changed:
             return before
         verify_checksums(stage, set(by_name))
-        if any(name.startswith("nanoMuse-Desktop-") for name in by_name):
+        if any(name.startswith("Soven-Desktop-") for name in by_name):
             version = tag.removeprefix("v")
             suffixes = [
                 "win-x64.exe",
@@ -387,7 +387,7 @@ def sync_release(rel: dict, root: Path) -> list[dict]:
             ver_parts = tuple(int(p) for p in re.findall(r"\d+", version)[:3])
             if ver_parts >= (1, 0, 11) or any("-linux-arm64." in name for name in by_name):
                 suffixes.append("linux-arm64.deb")
-            required = {f"nanoMuse-Desktop-{version}-{suffix}" for suffix in suffixes} | {
+            required = {f"Soven-Desktop-{version}-{suffix}" for suffix in suffixes} | {
                 "latest.yml",
                 "SHA256SUMS-desktop.txt",
             }
@@ -400,7 +400,7 @@ def sync_release(rel: dict, root: Path) -> list[dict]:
             if (
                 not size_row
                 or int(size_row.group(1))
-                != (stage / f"nanoMuse-Desktop-{version}-win-x64.exe").stat().st_size
+                != (stage / f"Soven-Desktop-{version}-win-x64.exe").stat().st_size
             ):
                 raise OSError("Windows metadata size does not match the installer")
         elif "latest.yml" in by_name and not windows_feed_complete(stage):

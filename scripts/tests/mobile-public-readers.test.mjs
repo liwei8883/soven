@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 
-const bundled = new URL("../../android/src/android/app/src/main/assets/nanomuse/public-watches.js", import.meta.url);
+const bundled = new URL("../../android/src/android/app/src/main/assets/soven/public-watches.js", import.meta.url);
 const engine = vm.createContext({});
 vm.runInContext(readFileSync(bundled, "utf8"), engine);
 const now = Date.UTC(2026,4,17,12);
 const feed = "https://example.org/feed";
 function read(kind,target,responses=[]) {
-  return JSON.parse(engine.NanoMusePublicRead(JSON.stringify({kind,target,now,responses})));
+  return JSON.parse(engine.SovenPublicRead(JSON.stringify({kind,target,now,responses})));
 }
 function step(kind,target,responses,body,check, finalUrl) {
   const { request } = read(kind,target,responses);
